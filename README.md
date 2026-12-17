@@ -24,7 +24,7 @@ The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 
 | Path | Purpose |
 |---|---|
 | `android/` | Native Kotlin Android application; debug APK built by the Build workflow |
-| `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor |
+| `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor, built on Windows Server 2025 with Visual Studio 2026 |
 | `native/` | Shared C++17 system metadata library and smoke test |
 | `core/` | Python system metrics API |
 | `main.py`, `index.html`, `style.css`, `app.js` | Local web dashboard and HTTP service |
