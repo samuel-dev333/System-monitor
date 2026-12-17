@@ -181,27 +181,31 @@ jobs:
           mkdir -p artifacts
           APPDIR="$PWD/AppDir"
           install -D -m 0755 dist/System-monitor-v0.4.4 "$APPDIR/usr/bin/System-monitor"
+          install -d "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
           cat > "$APPDIR/system-monitor.desktop" <<'EOF'
           [Desktop Entry]
           Type=Application
           Name=System Monitor
-          Comment=Monitor system resources
+          Comment=Monitor CPU, memory, GPU and disk usage
           Exec=System-monitor
           Icon=system-monitor
           Terminal=false
           Categories=System;Monitor;
           EOF
-          install -d "$APPDIR/usr/share/metainfo"
+          cp "$APPDIR/system-monitor.desktop" "$APPDIR/usr/share/applications/system-monitor.desktop"
           cat > "$APPDIR/usr/share/metainfo/system-monitor.appdata.xml" <<'APPDATA'
           <?xml version="1.0" encoding="UTF-8"?>
           <component type="desktop-application">
-            <id>system-monitor.desktop</id>
+            <id>org.samueldev333.SystemMonitor</id>
             <name>System Monitor</name>
-            <summary>Monitor system resources</summary>
+            <summary>Monitor CPU, memory, GPU and disk usage</summary>
             <description>
-              <p>Monitor CPU, memory, GPU and disk metrics.</p>
+              <p>System Monitor provides a dashboard for viewing processor, memory, graphics and storage activity on your device.</p>
             </description>
+            <url type="homepage">https://github.com/samuel-dev333/System-monitor</url>
             <metadata_license>CC0-1.0</metadata_license>
+            <project_license>MIT</project_license>
+            <developer_name>Samuel-Dev333</developer_name>
             <launchable type="desktop-id">system-monitor.desktop</launchable>
           </component>
           APPDATA
@@ -340,30 +344,10 @@ jobs:
               --add-data "app.js:." main.py
             APPDIR=/src/AppDir
             install -D -m 0755 dist/System-monitor-v0.4.4 "$APPDIR/usr/bin/System-monitor"
-            cat > "$APPDIR/system-monitor.desktop" <<'DESKTOP'
-          [Desktop Entry]
-          Type=Application
-          Name=System Monitor
-          Comment=Monitor system resources
-          Exec=System-monitor
-          Icon=system-monitor
-          Terminal=false
-          Categories=System;Monitor;
-          DESKTOP
-            install -d ""$APPDIR"/usr/share/metainfo"
-            cat > ""$APPDIR"/usr/share/metainfo/system-monitor.appdata.xml" <<'APPDATA'
-            <?xml version="1.0" encoding="UTF-8"?>
-            <component type="desktop-application">
-              <id>system-monitor.desktop</id>
-              <name>System Monitor</name>
-              <summary>Monitor system resources</summary>
-              <description>
-                <p>Monitor CPU, memory, GPU and disk metrics.</p>
-              </description>
-              <metadata_license>CC0-1.0</metadata_license>
-              <launchable type="desktop-id">system-monitor.desktop</launchable>
-            </component>
-            APPDATA
+            mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
+            printf '%s\\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/system-monitor.desktop"
+            cp "$APPDIR/system-monitor.desktop" "$APPDIR/usr/share/applications/system-monitor.desktop"
+            printf '%s\\n' '<?xml version="1.0" encoding="UTF-8"?>' '<component type="desktop-application">' '  <id>org.samueldev333.SystemMonitor</id>' '  <name>System Monitor</name>' '  <summary>Monitor CPU, memory, GPU and disk usage</summary>' '  <description><p>System Monitor provides a dashboard for viewing processor, memory, graphics and storage activity on your device.</p></description>' '  <url type="homepage">https://github.com/samuel-dev333/System-monitor</url>' '  <metadata_license>CC0-1.0</metadata_license>' '  <project_license>MIT</project_license>' '  <developer_name>Samuel-Dev333</developer_name>' '  <launchable type="desktop-id">system-monitor.desktop</launchable>' '</component>' > "$APPDIR/usr/share/metainfo/system-monitor.appdata.xml"
             cp /src/assets/icon-square.svg "$APPDIR/system-monitor.svg"
             cat > "$APPDIR/AppRun" <<'APPRUN'
           #!/bin/sh
