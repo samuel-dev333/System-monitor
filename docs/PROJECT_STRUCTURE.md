@@ -7,7 +7,15 @@
 - `core/`: Python system-information layer.
 - `frontend/`: shared web dashboard assets.
 - `tests/`: automated Python tests.
+- `scripts/`: read-only Shell diagnostics and development/CI automation.
 - `.github/workflows/`: CI build and validation workflows.
+
+## Shell conventions
+
+- Use portable POSIX `sh` where possible; use Bash only when a feature requires it.
+- Quote variable expansions and handle unavailable system utilities gracefully.
+- Keep diagnostics read-only and avoid `sudo`, package installation, destructive commands, and arbitrary command execution.
+- Never place credentials, tokens, or private device data in script output or Git.
 
 ## Repository hygiene
 
