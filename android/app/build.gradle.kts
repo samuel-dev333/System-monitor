@@ -5,7 +5,6 @@ plugins {
 android {
     namespace = "dev.samuel.systemmonitor"
     compileSdk = 36
-
     defaultConfig {
         applicationId = "dev.samuel.systemmonitor"
         minSdk = 23
@@ -13,9 +12,13 @@ android {
         versionCode = 1
         versionName = "0.4.1"
     }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation("androidx.core:core:1.17.0")
+    implementation("com.android.installreferrer:installreferrer:2.2")
 }
