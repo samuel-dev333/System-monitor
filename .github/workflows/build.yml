@@ -71,7 +71,7 @@ jobs:
 
   windows:
     name: Windows desktop C# build
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
