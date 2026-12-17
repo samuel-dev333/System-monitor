@@ -295,6 +295,7 @@ jobs:
             /opt/build-venv/bin/python -m pip install --upgrade pip
             /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
             cd /src
+            mkdir -p /src/artifacts
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
               --name System-monitor-v0.4.3 \
               --add-data "index.html:." --add-data "style.css:." \
