@@ -252,6 +252,7 @@ jobs:
             dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.4.3-i386.deb
             dpkg-deb --info /src/artifacts/System-monitor-v0.4.3-i386.deb
           '
+          mkdir -p artifacts
           sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.4.3-i386.deb" artifacts/
           file artifacts/System-monitor-v0.4.3-i386.deb
           test -s artifacts/System-monitor-v0.4.3-i386.deb
@@ -290,8 +291,8 @@ jobs:
             test "$(dpkg --print-architecture)" = "i386"
             apt-get update -o Acquire::Retries=5
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-              ca-certificates curl file python3 python3-venv python3-dev \
-              build-essential patchelf squashfs-tools
+              ca-certificates file python3 python3-venv python3-dev \
+              build-essential patchelf
             python3 -m venv /opt/build-venv
             /opt/build-venv/bin/python -m pip install --upgrade pip
             /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
@@ -322,20 +323,20 @@ jobs:
           exec "$HERE/usr/bin/System-monitor" "$@"
           APPRUN
             chmod +x "$APPDIR/AppRun"
-            curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-i686.AppImage -o /tmp/appimagetool-i686.AppImage
-            curl -fL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686 -o /tmp/runtime-i686
-            chmod +x /tmp/appimagetool-i686.AppImage /tmp/runtime-i686
-            mkdir -p /tmp/appimagetool-root
-            unsquashfs -f -d /tmp/appimagetool-root /tmp/appimagetool-i686.AppImage
-            APPIMAGETOOL="$(find /tmp/appimagetool-root -type f -name appimagetool -perm /111 -print -quit)"
-            test -n "$APPIMAGETOOL"
-            cd /src
-            ARCH=i686 "$APPIMAGETOOL" --runtime-file /tmp/runtime-i686 "$APPDIR" /src/artifacts/System-monitor-v0.4.3-i686.AppImage
-            file /src/artifacts/System-monitor-v0.4.3-i686.AppImage
-            test -s /src/artifacts/System-monitor-v0.4.3-i686.AppImage
-            chmod +x /src/artifacts/System-monitor-v0.4.3-i686.AppImage
           '
-          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.4.3-i686.AppImage" artifacts/
+          # Run AppImageTool on the native x86_64 runner; only the payload and runtime are i686.
+          curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          curl -fL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686 -o "$RUNNER_TEMP/runtime-i686"
+          chmod +x "$RUNNER_TEMP/appimagetool-x86_64.AppImage" "$RUNNER_TEMP/runtime-i686"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/appimagetool-x86_64.AppImage" --appimage-extract
+          APPIMAGETOOL="$RUNNER_TEMP/squashfs-root/AppRun"
+          test -x "$APPIMAGETOOL"
+          mkdir -p artifacts
+          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
+          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
+          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
+          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
           file artifacts/System-monitor-v0.4.3-i686.AppImage
           test -s artifacts/System-monitor-v0.4.3-i686.AppImage
       - name: Upload Linux x86 32-bit AppImage
