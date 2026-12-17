@@ -1,27 +1,26 @@
-# Android permissions and capabilities
+# Android permissions and capabilities — 0.4.2
 
-## Implemented in this iteration
-- Internet and network-state access.
-- Wi-Fi enabled/disabled state display; sensitive scan details remain gated by Android location/nearby-device permissions.
-- Approximate and precise location runtime request.
-- User-started foreground monitor service with a persistent notification.
-- User-controlled partial CPU wake lock with a ten-minute safety timeout.
-- Battery-optimization settings request; the user decides whether to grant the exception.
-- Google Play Install Referrer client integration.
+## Implemented
+- Network connectivity status and Wi-Fi enabled/disabled state (read-only).
+- Runtime requests for approximate/precise location, nearby Wi-Fi devices (Android 13+), body sensors, and notifications (Android 13+).
+- User-started foreground monitoring service. It updates a persistent notification with RAM usage every 15 seconds.
+- User-controlled partial CPU wake lock with a ten-minute timeout; released when the Activity is destroyed.
+- Battery-optimization settings request; the user makes the final choice.
+- Google Play Install Referrer integration, with a graceful unavailable state when the store does not provide data.
+- Vibration test.
+- Secure Storage Access Framework document picker; access is limited to the item the user selects.
+- Read-only detection of available IR and heart-rate sensor hardware.
 
-## Declared optional capabilities
-- Vibration, body sensors, infrared hardware feature, boot-completed broadcast, package deletion request.
-- Wi-Fi state/configuration permissions are declarations only; Android version, target SDK, system UI and device policy still determine which operations are allowed.
+## Declared but not functionally implemented
+- Boot receiver/autostart: RECEIVE_BOOT_COMPLETED remains declared, but there is no receiver and no automatic service start.
+- Package deletion: permission is declared, but no uninstall flow is exposed.
+- Wi-Fi configuration changes: permission is declared, but the app does not toggle Wi-Fi or bypass Android restrictions.
+- Shizuku, Magisk and SU/root: no privileged command execution or root modification is implemented.
+- IR transmission: hardware presence is checked only; no IR emitter controller is implemented.
+- Body sensor data: permission can be requested and hardware presence is checked, but no health measurements are collected.
 
-## Privileged integrations not enabled automatically
-Shizuku, Magisk and SU/root are not silently activated. They require separate user-installed components, explicit authorization, compatibility checks and a reviewed feature implementation. No root command execution is included.
-
-## Platform restrictions
-- Android restricts background service starts, Wi-Fi control, package deletion, battery-optimization exemptions and access to sensitive Wi-Fi/location data.
-- RECEIVE_BOOT_COMPLETED is declared, but this version deliberately does not auto-launch a foreground service at boot.
-- IR and body-sensor capabilities depend on device hardware.
-- Install Referrer returns data only when the installation source provides it (normally Google Play).
-- The wake lock is released when the Activity is destroyed and has a ten-minute timeout.
+## Android platform and privacy limits
+Android controls background service launches, notification visibility, Wi-Fi control, package removal, battery-exemption requests, and access to location/Wi-Fi details. A permission declaration does not guarantee an operation is allowed. The foreground service is started only after the user taps the button. No location coordinates, health readings, file contents, or privileged shell commands are collected.
 
 ## Validation
-CI compilation and physical-device behavior must be checked separately. Manifest declarations do not guarantee that a device grants a capability.
+The source changes are published, but compilation and device testing must be confirmed by a successful GitHub Actions run and/or an actual device test.
