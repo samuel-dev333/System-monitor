@@ -1,4 +1,4 @@
-# Android permissions and capabilities — 0.4.2
+# Android permissions and capabilities — 0.4.3
 
 ## Implemented
 - Network connectivity status and Wi-Fi enabled/disabled state (read-only).
