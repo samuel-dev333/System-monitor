@@ -12,6 +12,7 @@
 - CMake: 4.5.1 stable.
 - GitHub Actions action references updated to current stable major releases.
 - Workflow file: `.github/workflows/build.yml`; workflow display name and concurrency group use the Build identity.
+- Windows job runner: `windows-2025-vs2026` (Windows Server 2025 with Visual Studio 2026).
 
 ## Validation
 
