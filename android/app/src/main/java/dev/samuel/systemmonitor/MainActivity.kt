@@ -54,6 +54,7 @@ class MainActivity : Activity() {
         root.addView(actions)
         setContentView(ScrollView(this).apply { addView(root) })
 
+        if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
         addAction("Atualizar painel") { refreshInfo() }
         addAction("Solicitar localização") { requestPermissionsCompat(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 100) }
         addAction("Solicitar dispositivos Wi-Fi próximos") { requestNearbyWifi() }
