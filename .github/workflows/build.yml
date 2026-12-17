@@ -340,7 +340,7 @@ jobs:
             APPDIR=/src/AppDir
             install -D -m 0755 dist/System-monitor-v0.4.4 "$APPDIR/usr/bin/System-monitor"
             mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
-            printf '%s\\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/system-monitor.desktop"
+            printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/system-monitor.desktop"
             cp "$APPDIR/system-monitor.desktop" "$APPDIR/usr/share/applications/system-monitor.desktop"
             printf '%s\\n' '<?xml version="1.0" encoding="UTF-8"?>' '<component type="desktop-application">' '  <id>org.samueldev333.SystemMonitor</id>' '  <name>System Monitor</name>' '  <summary>Monitor CPU, memory, GPU and disk usage</summary>' '  <description><p>System Monitor provides a dashboard for viewing processor, memory, graphics and storage activity on your device.</p></description>' '  <url type="homepage">https://github.com/samuel-dev333/System-monitor</url>' '  <metadata_license>CC0-1.0</metadata_license>' '  <project_license>MIT</project_license>' '  <developer><name>Samuel-Dev333</name></developer>' '  <launchable type="desktop-id">system-monitor.desktop</launchable>' '</component>' > "$APPDIR/usr/share/metainfo/org.samueldev333.SystemMonitor.metainfo.xml"
             cp /src/assets/icon-square.svg "$APPDIR/system-monitor.svg"
