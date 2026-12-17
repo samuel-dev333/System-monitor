@@ -11,7 +11,8 @@
 - .NET: latest stable .NET 10 LTS servicing SDK.
 - CMake: 4.5.1 stable.
 - GitHub Actions action references updated to current stable major releases.
+- Workflow file: `.github/workflows/build.yml`; workflow display name and concurrency group use the Build identity.
 
 ## Validation
 
-The workflow configuration is committed, but the actual builds must be checked in the GitHub Actions run for the new commit. No build success is claimed until the jobs finish successfully.
+The Build workflow configuration is committed, but the actual builds must be checked in the GitHub Actions run for the new commit. No build success is claimed until the jobs finish successfully.
