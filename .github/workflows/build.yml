@@ -120,7 +120,7 @@ jobs:
           Name=System Monitor
           Comment=Monitor system resources
           Exec=/usr/bin/System-monitor
-          Icon=utilities-system-monitor
+          Icon=system-monitor
           Terminal=false
           Categories=System;Monitor;
           EOF
@@ -138,9 +138,12 @@ jobs:
           Name=System Monitor
           Comment=Monitor system resources
           Exec=System-monitor
-          Icon=utilities-system-monitor
+          Icon=system-monitor
           Terminal=false
           Categories=System;Monitor;
+          EOF
+          cat > "$APPDIR/system-monitor.svg" <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect x="20" y="28" width="216" height="160" rx="16" fill="#172033"/><path d="M48 145l38-42 30 22 42-55 50 38" fill="none" stroke="#45d6a5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 218h72M128 188v30" stroke="#64748b" stroke-width="12" stroke-linecap="round"/></svg>
           EOF
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
@@ -150,7 +153,7 @@ jobs:
           chmod +x "$APPDIR/AppRun"
           wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
           chmod +x appimagetool
-          ARCH=x86_64 ./appimagetool --no Thumbnails "$APPDIR" "artifacts/System-monitor-v0.4.2-x86_64.AppImage"
+          ARCH=x86_64 ./appimagetool "$APPDIR" "artifacts/System-monitor-v0.4.2-x86_64.AppImage"
           file "artifacts/System-monitor-v0.4.2-x86_64.AppImage"
       - name: Upload Linux DEB and AppImage
         uses: actions/upload-artifact@v6
