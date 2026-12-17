@@ -30,7 +30,20 @@ Multiplatform system-monitoring project using Kotlin/Java, C#, C/C++, Python, Sh
 
 ## Version 0.4.1
 
-This is a development baseline. CI and platform builds still need to pass on their target runners, and device compatibility must be validated before describing the apps as production-ready.
+This is a development baseline. CI checks source syntax and builds only platform projects that actually exist in the repository. Device compatibility must be validated before describing apps as production-ready.
+
+## Continuous integration and compilation
+
+The GitHub Actions workflow runs on pushes to `main`, pull requests, and manual dispatch.
+
+- Python: syntax/bytecode validation; runs `unittest` when `tests/` exists.
+- JavaScript: Node.js 24 syntax validation.
+- Shell: Bash syntax validation for scripts.
+- C#: Windows runner with .NET SDK 10; builds discovered .NET projects, or compiles the existing standalone `SystemInfo.cs` source.
+- Android: builds a debug APK only after `android/gradlew` exists.
+- C/C++: configures and compiles with CMake only after a root or `native/CMakeLists.txt` exists.
+
+**Important:** at the time this workflow was added, the repository did not yet contain an Android Gradle project or a CMake project. Those jobs are therefore skipped until the corresponding project files are added. A skipped job is not a successful platform build.
 
 ## Shell scripts
 
@@ -45,7 +58,3 @@ sh scripts/system-report.sh
 ## Security
 
 Privileged diagnostics are designed around a read-only allowlist. Do not add arbitrary shell execution or commit credentials, API keys, signing keys, or local build outputs. Shell utilities must remain read-only unless a separate change is reviewed and explicitly approved.
-
-## Build validation
-
-See the workflow files under `.github/workflows/`. Android and Windows artifacts are produced only when their respective CI jobs complete successfully.

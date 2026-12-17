@@ -8,7 +8,11 @@
 - `frontend/`: shared web dashboard assets.
 - `tests/`: automated Python tests.
 - `scripts/`: read-only Shell diagnostics and development/CI automation.
-- `.github/workflows/`: CI build and validation workflows.
+- `.github/workflows/ci.yml`: CI validation and conditional platform builds.
+
+## CI behavior
+
+The workflow validates Python, JavaScript, and Shell on every push, pull request, or manual run. It builds C# on Windows using .NET 10. Android and C/C++ jobs activate only when their real Gradle/CMake project files are present. Missing project scaffolding is reported as a skipped job, never as a successful platform compilation.
 
 ## Shell conventions
 
