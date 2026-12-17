@@ -201,31 +201,33 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-      - name: Build inside a real 32-bit Debian environment
+      - name: Prepare native i386 Debian userspace without QEMU
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p artifacts
-          DEBIAN_MIRROR_IP="$(getent ahostsv4 deb.debian.org | awk 'NR==1 {print $1}')"
-          test -n "$DEBIAN_MIRROR_IP"
-          docker run --rm --network host --add-host "deb.debian.org:${DEBIAN_MIRROR_IP}" --platform linux/386 \
-            -v "$PWD:/src" -w /src i386/debian:bookworm \
-            bash -eo pipefail -c '
-              dpkg --print-architecture
-              test "$(dpkg --print-architecture)" = "i386"
-              apt-get update -o Acquire::Retries=5
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                ca-certificates python3 python3-venv python3-dev build-essential patchelf dpkg-dev
-              python3 -m venv /opt/build-venv
-              /opt/build-venv/bin/python -m pip install --upgrade pip
-              /opt/build-venv/bin/python -m pip install -r requirements.txt
-              /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-                --name System-monitor-v0.4.3 \
-                --add-data "index.html:." --add-data "style.css:." \
-                --add-data "app.js:." main.py
-              PKG=/tmp/system-monitor-pkg
-              install -D -m 0755 dist/System-monitor-v0.4.3 "$PKG/usr/bin/System-monitor"
-              install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
+          sudo apt-get update
+          sudo apt-get install -y debootstrap
+          ROOTFS="$RUNNER_TEMP/i386-root"
+          sudo debootstrap --arch=i386 --variant=minbase bookworm "$ROOTFS" https://deb.debian.org/debian
+          sudo mkdir -p "$ROOTFS/src" "$ROOTFS/etc"
+          sudo cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
+          sudo cp -a "$GITHUB_WORKSPACE/." "$ROOTFS/src/"
+          sudo chroot "$ROOTFS" /bin/bash -eo pipefail -c '
+            test "$(dpkg --print-architecture)" = "i386"
+            apt-get update -o Acquire::Retries=5
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              ca-certificates python3 python3-venv python3-dev build-essential patchelf dpkg-dev
+            python3 -m venv /opt/build-venv
+            /opt/build-venv/bin/python -m pip install --upgrade pip
+            /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
+            cd /src
+            /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
+              --name System-monitor-v0.4.3 \
+              --add-data "index.html:." --add-data "style.css:." \
+              --add-data "app.js:." main.py
+            PKG=/tmp/system-monitor-pkg
+            install -D -m 0755 dist/System-monitor-v0.4.3 "$PKG/usr/bin/System-monitor"
+            install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
           Package: system-monitor
           Version: 0.4.3
           Section: utils
@@ -235,8 +237,8 @@ jobs:
           Description: System Monitor for Linux
            Monitor CPU, memory, GPU and disk metrics.
           EOF
-              install -d "$PKG/usr/share/applications"
-              cat > "$PKG/usr/share/applications/system-monitor.desktop" <<EOF
+            install -d "$PKG/usr/share/applications"
+            cat > "$PKG/usr/share/applications/system-monitor.desktop" <<EOF
           [Desktop Entry]
           Type=Application
           Name=System Monitor
@@ -245,9 +247,12 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           EOF
-              dpkg-deb --root-owner-group --build "$PKG" artifacts/System-monitor-v0.4.3-i386.deb
-              dpkg-deb --info artifacts/System-monitor-v0.4.3-i386.deb
-            '
+            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.4.3-i386.deb
+            dpkg-deb --info /src/artifacts/System-monitor-v0.4.3-i386.deb
+          '
+          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.4.3-i386.deb" artifacts/
+          file artifacts/System-monitor-v0.4.3-i386.deb
+          test -s artifacts/System-monitor-v0.4.3-i386.deb
       - name: Upload Linux x86 32-bit DEB
         uses: actions/upload-artifact@v6
         with:
