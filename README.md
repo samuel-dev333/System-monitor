@@ -1,60 +1,46 @@
 # System Monitor — v0.4.1
 
-Multiplatform system-monitoring project using Kotlin/Java, C#, C/C++, Python, Shell (Bash/POSIX), and a shared web interface.
+Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
 
-## Languages and components
-
-| Language | Role |
-|---|---|
-| Kotlin / Java | Android application and platform integration |
-| C# | Windows desktop application and separate .NET for Android prototype |
-| C / C++ | Native system-information components |
-| Python | System-information layer and local monitoring service |
-| Shell (Bash/POSIX) | Read-only host diagnostics and development/CI automation |
-| JavaScript / HTML / CSS | Web dashboard |
-
-## Project layout
+## Platform projects
 
 | Path | Purpose |
 |---|---|
-| `android/` | Android application (Kotlin/Java) and native integration |
-| `android/csharp/` | Separate .NET for Android prototype; not part of the Gradle APK |
-| `dotnet/` | Windows desktop application (C#/.NET) |
-| `native/` | Shared C/C++ components |
-| `core/` | Python system-information layer |
-| `frontend/` | Web dashboard |
-| `tests/` | Python tests |
-| `scripts/` | Read-only Shell diagnostics and automation helpers |
-| `.github/workflows/` | CI workflows |
-| `docs/` | Architecture and project documentation |
+| `android/` | Native Kotlin Android application; debug APK is built by CI |
+| `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor |
+| `native/` | Shared C++17 system metadata library and smoke test |
+| `core/` | Python system metrics API |
+| `main.py`, `index.html`, `style.css`, `app.js` | Local web dashboard and HTTP service |
+| `tests/` | Python unit tests |
+| `.github/workflows/ci.yml` | Python, Android, Windows and native build pipeline |
 
-## Version 0.4.1
+## Local Python dashboard
 
-This is a development baseline. CI checks source syntax and builds only platform projects that actually exist in the repository. Device compatibility must be validated before describing apps as production-ready.
-
-## Continuous integration and compilation
-
-The GitHub Actions workflow runs on pushes to `main`, pull requests, and manual dispatch.
-
-- Python: syntax/bytecode validation; runs `unittest` when `tests/` exists.
-- JavaScript: Node.js 24 syntax validation.
-- Shell: Bash syntax validation for scripts.
-- C#: Windows runner with .NET SDK 10; builds discovered .NET projects, or compiles the existing standalone `SystemInfo.cs` source.
-- Android: builds a debug APK only after `android/gradlew` exists.
-- C/C++: configures and compiles with CMake only after a root or `native/CMakeLists.txt` exists.
-
-**Important:** at the time this workflow was added, the repository did not yet contain an Android Gradle project or a CMake project. Those jobs are therefore skipped until the corresponding project files are added. A skipped job is not a successful platform build.
-
-## Shell scripts
-
-The initial Shell utility is `scripts/system-report.sh`. It collects basic, read-only operating-system, kernel, architecture, uptime, and storage information. It does not install packages, change settings, access privileged data, or execute arbitrary commands supplied by the user.
-
-Run on a compatible Bash or POSIX-like environment:
+Use Python 3 and install dependencies:
 
 ```sh
-sh scripts/system-report.sh
+python -m pip install -r requirements.txt
+python main.py
 ```
+
+Open http://127.0.0.1:8765 on the same device. The service binds to loopback only.
+
+## Android
+
+The Android application uses Kotlin, Android Gradle Plugin 8.13.2, Gradle 8.13, JDK 17, compile/target SDK 36 and minimum SDK 23. CI builds a debug APK and uploads it as an Actions artifact. The first Android screen reports device identity, Android release, ABI, logical CPU count and memory information exposed by Android.
+
+## Windows
+
+Open `dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj` with Visual Studio 2026 or a compatible .NET 10 SDK on Windows. CI builds and publishes the Windows Forms application. CPU and physical-memory readings depend on Windows performance-counter/WMI availability.
+
+## Native C++
+
+The C++17 library is configured with CMake and includes a smoke test. It is currently a separate native component; Android JNI integration is not yet connected.
+
+## CI
+
+GitHub Actions runs Python tests, JavaScript and Shell syntax checks, an Android debug APK build, a Windows .NET build/publish, and CMake/CTest. A successful workflow means those CI targets built in the runner; it does not replace testing on physical devices.
 
 ## Security
 
-Privileged diagnostics are designed around a read-only allowlist. Do not add arbitrary shell execution or commit credentials, API keys, signing keys, or local build outputs. Shell utilities must remain read-only unless a separate change is reviewed and explicitly approved.
+The Python HTTP server binds to 127.0.0.1 and exposes read-only metrics. Do not expose it publicly without adding authentication and a reviewed network-security design. Never commit signing keys, API tokens or credentials.

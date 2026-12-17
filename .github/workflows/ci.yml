@@ -35,85 +35,58 @@ jobs:
         run: |
           set -eu
           find scripts -type f \( -name '*.sh' -o -name '*.bash' \) -print0 |
-            while IFS= read -r -d '' file; do
-              bash -n "$file"
-            done
-      - name: Run Python tests when present
-        run: |
-          if [ -d tests ]; then
-            python -m unittest discover -s tests -v
-          else
-            echo "No tests/ directory yet; Python syntax validation completed."
-          fi
+            while IFS= read -r -d '' file; do bash -n "$file"; done
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -v
 
   android:
-    name: Android build (when project exists)
+    name: Android Kotlin debug APK
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('android/gradlew') != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - name: Build Android APK
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Build Android debug APK
         working-directory: android
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apk
-          path: android/**/build/outputs/apk/**/*.apk
+          name: system-monitor-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
   windows:
-    name: Windows C#/.NET build
+    name: Windows desktop C# build
     runs-on: windows-latest
-    if: ${{ hashFiles('SystemInfo.cs', 'dotnet/**/*.csproj', 'dotnet/**/*.sln', 'windows/**/*.csproj', 'windows/**/*.sln') != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - name: Build existing .NET project or compile standalone C# source
-        shell: pwsh
-        run: |
-          $projects = @(Get-ChildItem -Path dotnet,windows -Recurse -Include *.sln,*.csproj -ErrorAction SilentlyContinue)
-          if ($projects.Count -gt 0) {
-            foreach ($project in $projects) { dotnet build $project.FullName --configuration Release }
-          } else {
-            New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\system-monitor-csharp" | Out-Null
-            @'
-          <Project Sdk="Microsoft.NET.Sdk">
-            <PropertyGroup>
-              <OutputType>Exe</OutputType>
-              <TargetFramework>net10.0</TargetFramework>
-              <ImplicitUsings>enable</ImplicitUsings>
-              <Nullable>enable</Nullable>
-            </PropertyGroup>
-            <ItemGroup><Compile Include="${{ github.workspace }}\SystemInfo.cs" Link="SystemInfo.cs" /></ItemGroup>
-          </Project>
-          '@ | Set-Content "$env:RUNNER_TEMP\system-monitor-csharp\SystemMonitor.csproj"
-            dotnet build "$env:RUNNER_TEMP\system-monitor-csharp\SystemMonitor.csproj" --configuration Release
-          }
+      - name: Build Windows desktop app
+        run: dotnet build dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release
+      - name: Publish Windows desktop app
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --no-self-contained
 
   native:
-    name: C/C++ build (when CMake project exists)
+    name: C/C++ build and tests
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('CMakeLists.txt', 'native/CMakeLists.txt') != '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build build-essential
-      - name: Configure and compile
+      - name: Configure, compile and test
         run: |
-          if [ -f native/CMakeLists.txt ]; then source_dir=native; else source_dir=.; fi
-          cmake -S "$source_dir" -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S native -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build/native --parallel
           ctest --test-dir build/native --output-on-failure
       - uses: actions/upload-artifact@v4
         with:
-          name: native-build
+          name: system-monitor-native-build
           path: build/native/
           if-no-files-found: error
