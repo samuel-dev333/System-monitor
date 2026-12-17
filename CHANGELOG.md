@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.4
+
+- Add the square System Monitor logo to Windows executables and Linux DEB packages.
+- Keep square and round launcher icons in the Android APK.
+- Publish APK, EXE, DEB and AppImage outputs as individual GitHub Release assets.
+- Preserve all seven platform and architecture build targets.
+
+# Changelog
+
 ## 0.4.1
 
 - Establish a documented, consistent project layout.
