@@ -406,7 +406,7 @@ jobs:
             System-monitor-v0.4.4-i686.AppImage; do
             test -s "release-assets/$asset"
           done
-          if ! gh release view v0.4.4 >/dev/null 2>&1; then
-            gh release create v0.4.4 --title "System Monitor v0.4.4" --notes "System Monitor 0.4.4. Downloads are provided as individual APK, EXE, DEB and AppImage files."
+          if ! gh release view v0.4.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v0.4.4 --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.4.4" --notes "System Monitor 0.4.4. Downloads are provided as individual APK, EXE, DEB and AppImage files."
           fi
-          gh release upload v0.4.4 release-assets/* --clobber
+          gh release upload v0.4.4 --repo "$GITHUB_REPOSITORY" release-assets/* --clobber
