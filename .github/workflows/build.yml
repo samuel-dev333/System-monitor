@@ -34,7 +34,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
 
   android:
-    name: Android APK
+    name: Android universal APK
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
@@ -46,24 +46,38 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "9.9.4"
-      - name: Build Android APK
+      - name: Build one universal APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Rename APK to shared version convention
+      - name: Verify and rename universal APK
         shell: bash
         run: |
+          set -euo pipefail
+          APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
           mkdir -p artifacts/android
-          cp android/app/build/outputs/apk/debug/*.apk artifacts/android/System-monitor-v0.4.2.apk
-      - name: Upload Android APK
+          cp "$APK" artifacts/android/System-monitor-v0.4.2.apk
+          unzip -l artifacts/android/System-monitor-v0.4.2.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
+      - name: Upload Android universal APK
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.2-android
+          name: System-monitor-v0.4.2-android-universal
           path: artifacts/android/System-monitor-v0.4.2.apk
           if-no-files-found: error
 
   windows:
-    name: Windows standalone EXE
+    name: Windows ${{ matrix.arch }} EXE
     runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            rid: win-x64
+          - arch: x86
+            rid: win-x86
+          - arch: arm64
+            rid: win-arm64
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -72,17 +86,32 @@ jobs:
           dotnet-channel: "LTS"
           check-latest: true
       - name: Publish single-file Windows executable
-        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.2 -o artifacts/windows
+        shell: pwsh
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.2 -o artifacts/windows/${{ matrix.arch }}
       - name: Upload Windows executable
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.2-windows
-          path: artifacts/windows/System-monitor-v0.4.2.exe
+          name: System-monitor-v0.4.2-windows-${{ matrix.arch }}
+          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.2.exe
           if-no-files-found: error
 
   linux:
-    name: Linux DEB and AppImage packages
-    runs-on: ubuntu-26.04
+    name: Linux ${{ matrix.arch }} DEB and AppImage
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+            deb_arch: amd64
+            appimage_arch: x86_64
+            appimagetool: appimagetool-x86_64.AppImage
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            deb_arch: arm64
+            appimage_arch: aarch64
+            appimagetool: appimagetool-aarch64.AppImage
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -95,20 +124,21 @@ jobs:
           sudo apt-get install -y dpkg-dev file wget
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-      - name: Build standalone Linux executable
+      - name: Build native Linux executable
         run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.4.2 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
       - name: Build Debian package
         shell: bash
         run: |
           set -euo pipefail
-          PKG="artifacts/deb/System-monitor-v0.4.2"
+          mkdir -p artifacts
+          PKG="$PWD/pkgroot"
           install -D -m 0755 dist/System-monitor-v0.4.2 "$PKG/usr/bin/System-monitor"
-          install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<'EOF'
+          install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
           Package: system-monitor
           Version: 0.4.2
           Section: utils
           Priority: optional
-          Architecture: amd64
+          Architecture: ${{ matrix.deb_arch }}
           Maintainer: Samuel-Dev333
           Description: System Monitor for Linux
            Monitor CPU, memory, GPU and disk metrics.
@@ -124,15 +154,16 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           EOF
-          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.4.2-amd64.deb"
-          dpkg-deb --info "artifacts/System-monitor-v0.4.2-amd64.deb"
+          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.4.2-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --info "artifacts/System-monitor-v0.4.2-${{ matrix.deb_arch }}.deb"
       - name: Build AppImage
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p artifacts
           APPDIR="$PWD/AppDir"
           install -D -m 0755 dist/System-monitor-v0.4.2 "$APPDIR/usr/bin/System-monitor"
-          install -D -m 0644 /dev/stdin "$APPDIR/system-monitor.desktop" <<'EOF'
+          cat > "$APPDIR/system-monitor.desktop" <<'EOF'
           [Desktop Entry]
           Type=Application
           Name=System Monitor
@@ -151,15 +182,15 @@ jobs:
           exec "$HERE/usr/bin/System-monitor" "$@"
           EOF
           chmod +x "$APPDIR/AppRun"
-          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          wget -q "https://github.com/AppImage/AppImageKit/releases/download/continuous/${{ matrix.appimagetool }}" -O appimagetool
           chmod +x appimagetool
-          ARCH=x86_64 ./appimagetool "$APPDIR" "artifacts/System-monitor-v0.4.2-x86_64.AppImage"
-          file "artifacts/System-monitor-v0.4.2-x86_64.AppImage"
-      - name: Upload Linux DEB and AppImage
+          ARCH=${{ matrix.appimage_arch }} ./appimagetool "$APPDIR" "artifacts/System-monitor-v0.4.2-${{ matrix.arch }}.AppImage"
+          file "artifacts/System-monitor-v0.4.2-${{ matrix.arch }}.AppImage"
+      - name: Upload Linux packages
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.2-linux
+          name: System-monitor-v0.4.2-linux-${{ matrix.arch }}
           path: |
-            artifacts/System-monitor-v0.4.2-amd64.deb
-            artifacts/System-monitor-v0.4.2-x86_64.AppImage
+            artifacts/System-monitor-v0.4.2-${{ matrix.deb_arch }}.deb
+            artifacts/System-monitor-v0.4.2-${{ matrix.arch }}.AppImage
           if-no-files-found: error
