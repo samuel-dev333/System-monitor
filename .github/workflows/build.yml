@@ -251,3 +251,69 @@ jobs:
           name: System-monitor-v0.4.2-linux-x86
           path: artifacts/System-monitor-v0.4.2-i386.deb
           if-no-files-found: error
+
+  linux-x86-32-appimage:
+    name: Linux x86 32-bit AppImage
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build AppImage in a real 32-bit Debian environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          docker run --rm --platform linux/386 \
+            -v "$PWD:/src" -w /src i386/debian:bookworm \
+            bash -euxo pipefail -c '
+              test "$(dpkg --print-architecture)" = "i386"
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                ca-certificates curl file python3 python3-venv python3-dev \
+                build-essential patchelf squashfs-tools
+              python3 -m venv /opt/build-venv
+              /opt/build-venv/bin/python -m pip install --upgrade pip
+              /opt/build-venv/bin/python -m pip install -r requirements.txt
+              /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
+                --name System-monitor-v0.4.2 \
+                --add-data "index.html:." --add-data "style.css:." \
+                --add-data "app.js:." main.py
+              APPDIR=/src/AppDir
+              install -D -m 0755 dist/System-monitor-v0.4.2 "$APPDIR/usr/bin/System-monitor"
+              cat > "$APPDIR/system-monitor.desktop" <<EOF
+          [Desktop Entry]
+          Type=Application
+          Name=System Monitor
+          Comment=Monitor system resources
+          Exec=System-monitor
+          Icon=system-monitor
+          Terminal=false
+          Categories=System;Monitor;
+          EOF
+              cat > "$APPDIR/system-monitor.svg" <<EOF
+          <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect x="20" y="28" width="216" height="160" rx="16" fill="#172033"/><path d="M48 145l38-42 30 22 42-55 50 38" fill="none" stroke="#45d6a5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          EOF
+              cat > "$APPDIR/AppRun" <<EOF
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/System-monitor" "$@"
+          EOF
+              chmod +x "$APPDIR/AppRun"
+              # Official AppImage tool and Type-2 runtime, both for 32-bit x86.
+              curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-i686.AppImage -o /tmp/appimagetool-i686.AppImage
+              curl -fL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686 -o /tmp/runtime-i686
+              chmod +x /tmp/appimagetool-i686.AppImage /tmp/runtime-i686
+              cd /tmp
+              ./appimagetool-i686.AppImage --appimage-extract
+              test -x squashfs-root/AppRun
+              cd /src
+              ARCH=i686 squashfs-root/AppRun --runtime-file /tmp/runtime-i686 "$APPDIR" /src/artifacts/System-monitor-v0.4.2-i686.AppImage
+              file artifacts/System-monitor-v0.4.2-i686.AppImage
+              test -s artifacts/System-monitor-v0.4.2-i686.AppImage
+              chmod +x artifacts/System-monitor-v0.4.2-i686.AppImage
+            '
+      - name: Upload Linux x86 32-bit AppImage
+        uses: actions/upload-artifact@v6
+        with:
+          name: System-monitor-v0.4.2-linux-x86-appimage
+          path: artifacts/System-monitor-v0.4.2-i686.AppImage
+          if-no-files-found: error
