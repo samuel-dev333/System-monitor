@@ -93,9 +93,11 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
       - name: Build standalone Linux executable
         run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.4.2 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
+      - name: Apply Linux filename extension
+        run: mv dist/System-monitor-v0.4.2 dist/System-monitor-v0.4.2.lnux
       - name: Upload Linux executable
         uses: actions/upload-artifact@v6
         with:
           name: System-monitor-v0.4.2-linux
-          path: dist/System-monitor-v0.4.2
+          path: dist/System-monitor-v0.4.2.lnux
           if-no-files-found: error
