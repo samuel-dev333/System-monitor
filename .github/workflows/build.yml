@@ -83,7 +83,6 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-          dotnet-channel: "LTS"
           check-latest: true
       - name: Publish single-file Windows executable
         shell: pwsh
@@ -184,7 +183,9 @@ jobs:
           chmod +x "$APPDIR/AppRun"
           wget -q "https://github.com/AppImage/AppImageKit/releases/download/continuous/${{ matrix.appimagetool }}" -O appimagetool
           chmod +x appimagetool
-          ARCH=${{ matrix.appimage_arch }} ./appimagetool "$APPDIR" "artifacts/System-monitor-v0.4.2-${{ matrix.arch }}.AppImage"
+          ./appimagetool --appimage-extract
+          test -x squashfs-root/AppRun
+          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.4.2-${{ matrix.arch }}.AppImage"
           file "artifacts/System-monitor-v0.4.2-${{ matrix.arch }}.AppImage"
       - name: Upload Linux packages
         uses: actions/upload-artifact@v6
@@ -205,14 +206,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          docker run --rm --platform linux/386 \
+          docker run --rm --network host --platform linux/386 \
             -v "$PWD:/src" -w /src i386/debian:bookworm \
-            bash -euxo pipefail -c '
+            bash -eo pipefail -c '
               dpkg --print-architecture
               test "$(dpkg --print-architecture)" = "i386"
-              apt-get update
+              apt-get update -o Acquire::Retries=5
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                python3 python3-venv python3-dev build-essential patchelf dpkg-dev
+                ca-certificates python3 python3-venv python3-dev build-essential patchelf dpkg-dev
               python3 -m venv /opt/build-venv
               /opt/build-venv/bin/python -m pip install --upgrade pip
               /opt/build-venv/bin/python -m pip install -r requirements.txt
@@ -262,11 +263,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          docker run --rm --platform linux/386 \
+          docker run --rm --network host --platform linux/386 \
             -v "$PWD:/src" -w /src i386/debian:bookworm \
-            bash -euxo pipefail -c '
+            bash -eo pipefail -c '
               test "$(dpkg --print-architecture)" = "i386"
-              apt-get update
+              apt-get update -o Acquire::Retries=5
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
                 ca-certificates curl file python3 python3-venv python3-dev \
                 build-essential patchelf squashfs-tools
