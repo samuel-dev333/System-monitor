@@ -26,7 +26,7 @@ internal sealed class MonitorForm : Form
 
     public MonitorForm()
     {
-        Text = "System Monitor v0.4.2";
+        Text = "System Monitor v0.4.3";
         Width = 720;
         Height = 560;
         BackColor = System.Drawing.Color.FromArgb(18, 23, 34);
@@ -47,7 +47,7 @@ internal sealed class MonitorForm : Form
         var free = ReadMemory("FreePhysicalMemory");
         var cpuValue = cpu?.NextValue();
         var gpus = ReadGpuAdapters();
-        metrics.Text = "SYSTEM MONITOR v0.4.2\n\n" +
+        metrics.Text = "SYSTEM MONITOR v0.4.3\n\n" +
             $"Windows: {Environment.OSVersion.VersionString}\n" +
             $"Arquitetura: {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\n" +
             $"Processadores lógicos: {Environment.ProcessorCount}\n" +
