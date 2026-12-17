@@ -335,6 +335,10 @@ jobs:
           '
           # Add the PNG icon required by AppImageTool; the SVG remains available in the AppDir.
           sudo rsvg-convert -w 256 -h 256 "$ROOTFS/src/AppDir/system-monitor.svg" -o "$ROOTFS/src/AppDir/system-monitor.png"
+          # AppImageTool creates .DirIcon itself; grant the runner write access to AppDir.
+          test -s "$ROOTFS/src/AppDir/system-monitor.png"
+          sudo chown -R "$(id -u):$(id -g)" "$ROOTFS/src/AppDir"
+          test -w "$ROOTFS/src/AppDir"
           # Run AppImageTool on the native x86_64 runner; only the payload and runtime are i686.
           curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
           curl -fL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686 -o "$RUNNER_TEMP/runtime-i686"
