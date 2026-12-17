@@ -4,78 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#17191f">
-    <title>Samuel System Monitor</title>
+    <title>System Monitor v0.4.2</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <aside class="sidebar">
-        <h2>◈ Samuel Monitor</h2>
-        <p class="muted">System Dashboard</p>
-
+        <h2>◈ System Monitor</h2>
+        <p class="muted">Painel de desempenho</p>
         <nav>
             <a class="active" href="/">▦ Visão geral</a>
             <a href="#performance">◉ Desempenho</a>
             <a href="#system-info">▣ Sistema</a>
         </nav>
-
-        <div class="version">Versão 0.3.0</div>
+        <div class="version">Versão 0.4.2</div>
     </aside>
-
     <main>
         <header>
-            <div>
-                <h1>Visão geral</h1>
-                <p class="muted">Monitoramento do dispositivo em tempo real</p>
-            </div>
-            <span class="online">● Sistema conectado</span>
+            <div><h1>Visão geral</h1><p class="muted">Monitoramento local do dispositivo</p></div>
+            <span class="online">● Monitor ativo</span>
         </header>
-
         <section class="cards" id="performance">
             <article class="card">
-                <span>Processador (CPU)</span>
-                <strong id="cpu">Indisponível</strong>
-                <div class="bar"><div id="cpu-bar"></div></div>
-                <canvas id="cpu-chart"></canvas>
-                <p>Uso do processador</p>
+                <span>Processador (CPU)</span><strong id="cpu">Indisponível</strong>
+                <div class="bar"><div id="cpu-bar"></div></div><canvas id="cpu-chart"></canvas>
+                <p id="cpu-cores">Núcleos: aguardando dados...</p>
             </article>
-
             <article class="card">
-                <span>Memória RAM</span>
-                <strong id="ram">Indisponível</strong>
-                <div class="bar"><div id="ram-bar"></div></div>
-                <canvas id="ram-chart"></canvas>
-                <p id="ram-detail">Aguardando dados...</p>
+                <span>Memória RAM</span><strong id="ram">Indisponível</strong>
+                <div class="bar"><div id="ram-bar"></div></div><canvas id="ram-chart"></canvas>
+                <p id="ram-detail">Aguardando dados...</p><p id="ram-available">Disponível: —</p>
             </article>
-
             <article class="card">
-                <span>Armazenamento</span>
-                <strong id="disk">Indisponível</strong>
-                <div class="bar"><div id="disk-bar"></div></div>
-                <p>Uso do armazenamento detectado</p>
+                <span>GPU / Vídeo</span><strong id="gpu-count">—</strong>
+                <div id="gpu-detail"><p>Aguardando identificação...</p></div>
             </article>
-
             <article class="card">
-                <span>Bateria</span>
-                <strong id="battery">Indisponível</strong>
-                <p id="battery-status">Estado: aguardando...</p>
-                <p id="battery-temperature">Temperatura: indisponível</p>
-                <p id="battery-voltage">Tensão: indisponível</p>
+                <span>Armazenamento</span><strong id="disk">Indisponível</strong>
+                <div class="bar"><div id="disk-bar"></div></div><p>Uso do volume principal</p>
             </article>
         </section>
-
         <section class="card system" id="system-info">
             <h2>Informações do sistema</h2>
-            <p id="system">Sistema: aguardando...</p>
-            <p id="architecture">Arquitetura: aguardando...</p>
-            <p id="cores">Núcleos: aguardando...</p>
-            <p id="updated">Aguardando atualização...</p>
+            <p id="system">Sistema: aguardando...</p><p id="architecture">Arquitetura: aguardando...</p>
+            <p id="cores">Núcleos: aguardando...</p><p id="updated">Aguardando atualização...</p>
         </section>
-
-        <footer>
-            Samuel System Monitor 0.3.0 · Android ARMv7
-        </footer>
+        <footer>System Monitor v0.4.2 · Métricas fornecidas pelo sistema operacional</footer>
     </main>
-
     <script src="/app.js"></script>
 </body>
 </html>
