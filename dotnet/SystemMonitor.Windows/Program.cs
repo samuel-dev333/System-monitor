@@ -26,9 +26,9 @@ internal sealed class MonitorForm : Form
 
     public MonitorForm()
     {
-        Text = "System Monitor";
-        Width = 620;
-        Height = 420;
+        Text = "System Monitor v0.4.2";
+        Width = 720;
+        Height = 560;
         BackColor = System.Drawing.Color.FromArgb(18, 23, 34);
         ForeColor = System.Drawing.Color.White;
         metrics.ForeColor = ForeColor;
@@ -46,13 +46,36 @@ internal sealed class MonitorForm : Form
         var total = ReadMemory("TotalVisibleMemorySize");
         var free = ReadMemory("FreePhysicalMemory");
         var cpuValue = cpu?.NextValue();
-        metrics.Text = "SYSTEM MONITOR\n\n" +
+        var gpus = ReadGpuAdapters();
+        metrics.Text = "SYSTEM MONITOR v0.4.2\n\n" +
             $"Windows: {Environment.OSVersion.VersionString}\n" +
             $"Arquitetura: {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\n" +
             $"Processadores lógicos: {Environment.ProcessorCount}\n" +
             $"CPU total: {(cpuValue.HasValue ? cpuValue.Value.ToString("F1") + "%" : "Indisponível")}\n" +
             $"RAM física total: {FormatMemory(total)}\n" +
-            $"RAM física em uso: {FormatMemory(Math.Max(0, total - free))}";
+            $"RAM física em uso: {FormatMemory(Math.Max(0, total - free))}\n\n" +
+            "GPU / adaptadores de vídeo:\n" + gpus;
+    }
+
+    private static string ReadGpuAdapters()
+    {
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT Name, AdapterRAM, DriverVersion FROM Win32_VideoController");
+            var lines = new List<string>();
+            foreach (ManagementObject item in searcher.Get())
+            {
+                var name = Convert.ToString(item["Name"]) ?? "GPU desconhecida";
+                ulong bytes = 0;
+                try { bytes = Convert.ToUInt64(item["AdapterRAM"]); } catch (Exception) { }
+                var memory = bytes > 0 ? (bytes / 1024d / 1024d).ToString("F0") + " MB" : "Memória indisponível";
+                lines.Add($"• {name} — {memory}");
+            }
+            return lines.Count > 0 ? string.Join("\n", lines) :
+                "Adaptador não identificado pelo WMI";
+        }
+        catch (ManagementException) { return "Informações da GPU indisponíveis"; }
     }
 
     private static long ReadMemory(string property)
