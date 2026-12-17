@@ -206,7 +206,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          docker run --rm --network host -v /etc/resolv.conf:/etc/resolv.conf:ro --platform linux/386 \
+          DEBIAN_MIRROR_IP="$(getent ahostsv4 deb.debian.org | awk 'NR==1 {print $1}')"
+          test -n "$DEBIAN_MIRROR_IP"
+          docker run --rm --network host --add-host "deb.debian.org:${DEBIAN_MIRROR_IP}" --platform linux/386 \
             -v "$PWD:/src" -w /src i386/debian:bookworm \
             bash -eo pipefail -c '
               dpkg --print-architecture
@@ -263,7 +265,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          docker run --rm --network host -v /etc/resolv.conf:/etc/resolv.conf:ro --platform linux/386 \
+          DEBIAN_MIRROR_IP="$(getent ahostsv4 deb.debian.org | awk 'NR==1 {print $1}')"
+          test -n "$DEBIAN_MIRROR_IP"
+          docker run --rm --network host --add-host "deb.debian.org:${DEBIAN_MIRROR_IP}" --platform linux/386 \
             -v "$PWD:/src" -w /src i386/debian:bookworm \
             bash -eo pipefail -c '
               test "$(dpkg --print-architecture)" = "i386"
