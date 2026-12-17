@@ -23,13 +23,13 @@ The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 
 
 | Path | Purpose |
 |---|---|
-| `android/` | Native Kotlin Android application; debug APK built by CI |
+| `android/` | Native Kotlin Android application; debug APK built by the Build workflow |
 | `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor |
 | `native/` | Shared C++17 system metadata library and smoke test |
 | `core/` | Python system metrics API |
 | `main.py`, `index.html`, `style.css`, `app.js` | Local web dashboard and HTTP service |
 | `tests/` | Python unit tests |
-| `.github/workflows/ci.yml` | Multiplatform build pipeline |
+| `.github/workflows/build.yml` | Multiplatform build pipeline |
 
 ## Local Python dashboard
 
@@ -42,16 +42,16 @@ Open http://127.0.0.1:8765 on the same device. The service binds to loopback onl
 
 ## Android
 
-The Android app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. CI builds a debug APK and uploads it as an Actions artifact.
+The Android app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow builds a debug APK and uploads it as an Actions artifact.
 
 ## Windows
 
-The Windows Forms app targets .NET 10 LTS. CI installs the latest stable servicing SDK from the .NET 10 channel, then builds and publishes the app.
+The Windows Forms app targets .NET 10 LTS. The Build workflow installs the latest stable servicing SDK from the .NET 10 channel, then builds and publishes the app.
 
 ## Native C++
 
-CI installs CMake 4.5.1, configures the C++17 project with Ninja, compiles it and runs CTest. The native library is not yet connected to Android through JNI.
+The Build workflow installs CMake 4.5.1, configures the C++17 project with Ninja, compiles it and runs CTest. The native library is not yet connected to Android through JNI.
 
-## CI
+## Build workflow
 
-The workflow intentionally selects stable release channels and excludes Alpha, Beta, RC, EAP, nightly and preview toolchains. Successful CI builds still need device-level Android and Windows runtime checks.
+The workflow at `.github/workflows/build.yml` intentionally selects stable release channels and excludes Alpha, Beta, RC, EAP, nightly and preview toolchains. Successful builds still need device-level Android and Windows runtime checks.
