@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "dev.samuel.systemmonitor"
     compileSdk = 36
+
     defaultConfig {
         applicationId = "dev.samuel.systemmonitor"
         minSdk = 23
@@ -12,6 +13,16 @@ android {
         versionCode = 2
         versionName = "0.4.2"
     }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
