@@ -273,7 +273,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y debootstrap
+          sudo apt-get install -y debootstrap librsvg2-bin
           ROOTFS="$RUNNER_TEMP/i386-appimage-root"
           sudo debootstrap --arch=i386 --variant=minbase bookworm "$ROOTFS" https://deb.debian.org/debian
           sudo mkdir -p "$ROOTFS/src" "$ROOTFS/etc"
@@ -324,6 +324,8 @@ jobs:
           APPRUN
             chmod +x "$APPDIR/AppRun"
           '
+          # Add the PNG icon required by AppImageTool; the SVG remains available in the AppDir.
+          sudo rsvg-convert -w 256 -h 256 "$ROOTFS/src/AppDir/system-monitor.svg" -o "$ROOTFS/src/AppDir/system-monitor.png"
           # Run AppImageTool on the native x86_64 runner; only the payload and runtime are i686.
           curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
           curl -fL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686 -o "$RUNNER_TEMP/runtime-i686"
@@ -332,7 +334,7 @@ jobs:
           "$RUNNER_TEMP/appimagetool-x86_64.AppImage" --appimage-extract
           APPIMAGETOOL="$RUNNER_TEMP/squashfs-root/AppRun"
           test -x "$APPIMAGETOOL"
-          mkdir -p artifacts
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
           ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
           file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
           test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.3-i686.AppImage"
