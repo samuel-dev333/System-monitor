@@ -238,6 +238,7 @@ jobs:
           Description: System Monitor for Linux
            Monitor CPU, memory, GPU and disk metrics.
           CONTROL
+            install -d /src/artifacts
             install -d "$PKG/usr/share/applications"
             cat > "$PKG/usr/share/applications/system-monitor.desktop" <<EOF
           [Desktop Entry]
@@ -324,11 +325,12 @@ jobs:
             curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-i686.AppImage -o /tmp/appimagetool-i686.AppImage
             curl -fL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-i686 -o /tmp/runtime-i686
             chmod +x /tmp/appimagetool-i686.AppImage /tmp/runtime-i686
-            cd /tmp
-            ./appimagetool-i686.AppImage --appimage-extract
-            test -x squashfs-root/AppRun
+            mkdir -p /tmp/appimagetool-root
+            unsquashfs -f -d /tmp/appimagetool-root /tmp/appimagetool-i686.AppImage
+            APPIMAGETOOL="$(find /tmp/appimagetool-root -type f -name appimagetool -perm /111 -print -quit)"
+            test -n "$APPIMAGETOOL"
             cd /src
-            ARCH=i686 squashfs-root/AppRun --runtime-file /tmp/runtime-i686 "$APPDIR" /src/artifacts/System-monitor-v0.4.3-i686.AppImage
+            ARCH=i686 "$APPIMAGETOOL" --runtime-file /tmp/runtime-i686 "$APPDIR" /src/artifacts/System-monitor-v0.4.3-i686.AppImage
             file /src/artifacts/System-monitor-v0.4.3-i686.AppImage
             test -s /src/artifacts/System-monitor-v0.4.3-i686.AppImage
             chmod +x /src/artifacts/System-monitor-v0.4.3-i686.AppImage
