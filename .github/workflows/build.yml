@@ -46,6 +46,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "9.9.4"
+      - name: Prepare square and round launcher icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            case "$density" in
+              mdpi) size=48 ;; hdpi) size=72 ;; xhdpi) size=96 ;; xxhdpi) size=144 ;; xxxhdpi) size=192 ;;
+            esac
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+          done
       - name: Build one universal APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
@@ -120,7 +132,7 @@ jobs:
       - name: Install packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev file wget
+          sudo apt-get install -y dpkg-dev file wget librsvg2-bin
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Build native Linux executable
@@ -172,9 +184,8 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           EOF
-          cat > "$APPDIR/system-monitor.svg" <<'EOF'
-          <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect x="20" y="28" width="216" height="160" rx="16" fill="#172033"/><path d="M48 145l38-42 30 22 42-55 50 38" fill="none" stroke="#45d6a5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 218h72M128 188v30" stroke="#64748b" stroke-width="12" stroke-linecap="round"/></svg>
-          EOF
+          cp assets/icon-square.svg "$APPDIR/system-monitor.svg"
+          rsvg-convert -w 256 -h 256 "$APPDIR/system-monitor.svg" -o "$APPDIR/system-monitor.png"
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
@@ -314,9 +325,7 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           DESKTOP
-            cat > "$APPDIR/system-monitor.svg" <<'SVG'
-          <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect x="20" y="28" width="216" height="160" rx="16" fill="#172033"/><path d="M48 145l38-42 30 22 42-55 50 38" fill="none" stroke="#45d6a5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          SVG
+            cp /src/assets/icon-square.svg "$APPDIR/system-monitor.svg"
             cat > "$APPDIR/AppRun" <<'APPRUN'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
