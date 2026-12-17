@@ -105,11 +105,18 @@ jobs:
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
         run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.4 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
+      - name: Rename Windows executable for release
+        shell: pwsh
+        run: |
+          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4.exe"
+          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4-${{ matrix.arch }}.exe"
+          if (!(Test-Path $source)) { throw "Missing Windows executable: $source" }
+          Move-Item $source $target
       - name: Upload Windows executable
         uses: actions/upload-artifact@v6
         with:
           name: System-monitor-v0.4.4-windows-${{ matrix.arch }}
-          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4.exe
+          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4-${{ matrix.arch }}.exe
           if-no-files-found: error
 
   linux:
@@ -400,6 +407,19 @@ jobs:
           set -euo pipefail
           find release-assets -maxdepth 1 -type f -printf '%f\n' | sort
           test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 10
+          for asset in \
+            System-monitor-v0.4.4.apk \
+            System-monitor-v0.4.4-x64.exe \
+            System-monitor-v0.4.4-arm64.exe \
+            System-monitor-v0.4.4-x86.exe \
+            System-monitor-v0.4.4-amd64.deb \
+            System-monitor-v0.4.4-x86_64.AppImage \
+            System-monitor-v0.4.4-arm64.deb \
+            System-monitor-v0.4.4-arm64.AppImage \
+            System-monitor-v0.4.4-i386.deb \
+            System-monitor-v0.4.4-i686.AppImage; do
+            test -s "release-assets/$asset"
+          done
           if ! gh release view v0.4.4 >/dev/null 2>&1; then
             gh release create v0.4.4 --title "System Monitor v0.4.4" --notes "System Monitor 0.4.4. Downloads are provided as individual APK, EXE, DEB and AppImage files."
           fi
