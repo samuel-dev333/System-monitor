@@ -1,4 +1,4 @@
-# System Monitor — v0.4.3
+# System Monitor — v0.4.4
 
 Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
 
@@ -42,7 +42,7 @@ Open http://127.0.0.1:8765 on the same device. The service binds to loopback onl
 
 ## Android
 
-The Android app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow builds a debug APK and uploads it as an Actions artifact.
+The Android app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow builds a debug APK and uploads it as an individual APK asset in the GitHub Release. Windows and Linux builds are also published as separate, directly downloadable files (EXE, DEB and AppImage), not archive bundles.
 
 ## Windows
 
