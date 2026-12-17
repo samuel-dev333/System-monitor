@@ -14,14 +14,6 @@ android {
         versionName = "0.4.2"
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-            isUniversalApk = false
-        }
-    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
