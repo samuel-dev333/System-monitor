@@ -271,6 +271,7 @@ jobs:
           Name=System Monitor
           Comment=Monitor system resources
           Exec=/usr/bin/System-monitor
+          Icon=system-monitor
           Terminal=false
           Categories=System;Monitor;
           EOF
