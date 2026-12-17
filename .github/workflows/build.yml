@@ -104,7 +104,7 @@ jobs:
           magick assets/icon-square-256.png -define icon:auto-resize=256,128,64,48,32,24,16 assets/system-monitor.ico
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
-        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.4 -p:ApplicationIcon=assets/system-monitor.ico -o artifacts/windows/${{ matrix.arch }}
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.4 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
       - name: Upload Windows executable
         uses: actions/upload-artifact@v6
         with:
@@ -191,6 +191,20 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           EOF
+          install -d "$APPDIR/usr/share/metainfo"
+          cat > "$APPDIR/usr/share/metainfo/system-monitor.appdata.xml" <<'APPDATA'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <component type="desktop-application">
+            <id>system-monitor.desktop</id>
+            <name>System Monitor</name>
+            <summary>Monitor system resources</summary>
+            <description>
+              <p>Monitor CPU, memory, GPU and disk metrics.</p>
+            </description>
+            <metadata_license>CC0-1.0</metadata_license>
+            <launchable type="desktop-id">system-monitor.desktop</launchable>
+          </component>
+          APPDATA
           cp assets/icon-square.svg "$APPDIR/system-monitor.svg"
           rsvg-convert -w 256 -h 256 "$APPDIR/system-monitor.svg" -o "$APPDIR/system-monitor.png"
           cat > "$APPDIR/AppRun" <<'EOF'
@@ -336,6 +350,20 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           DESKTOP
+            install -d ""$APPDIR"/usr/share/metainfo"
+            cat > ""$APPDIR"/usr/share/metainfo/system-monitor.appdata.xml" <<'APPDATA'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <component type="desktop-application">
+              <id>system-monitor.desktop</id>
+              <name>System Monitor</name>
+              <summary>Monitor system resources</summary>
+              <description>
+                <p>Monitor CPU, memory, GPU and disk metrics.</p>
+              </description>
+              <metadata_license>CC0-1.0</metadata_license>
+              <launchable type="desktop-id">system-monitor.desktop</launchable>
+            </component>
+            APPDATA
             cp /src/assets/icon-square.svg "$APPDIR/system-monitor.svg"
             cat > "$APPDIR/AppRun" <<'APPRUN'
           #!/bin/sh
