@@ -70,6 +70,6 @@ class MonitorForegroundService : Service() {
     companion object {
         private const val CHANNEL_ID = "system_monitor"
         private const val NOTIFICATION_ID = 4101
-        private const val UPDATE_INTERVAL_MS = 15_000L
+        private const val UPDATE_INTERVAL_MS = 5_000L
     }
 }
