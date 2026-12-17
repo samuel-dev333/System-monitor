@@ -206,7 +206,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          docker run --rm --network host --platform linux/386 \
+          docker run --rm --dns 1.1.1.1 --dns 8.8.8.8 --platform linux/386 \
             -v "$PWD:/src" -w /src i386/debian:bookworm \
             bash -eo pipefail -c '
               dpkg --print-architecture
@@ -263,7 +263,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          docker run --rm --network host --platform linux/386 \
+          docker run --rm --dns 1.1.1.1 --dns 8.8.8.8 --platform linux/386 \
             -v "$PWD:/src" -w /src i386/debian:bookworm \
             bash -eo pipefail -c '
               test "$(dpkg --print-architecture)" = "i386"
