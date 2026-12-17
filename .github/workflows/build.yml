@@ -257,7 +257,9 @@ jobs:
           sudo cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
           sudo cp -a "$GITHUB_WORKSPACE/." "$ROOTFS/src/"
           sudo install -D -m 0644 "$RUNNER_TEMP/system-monitor.png" "$ROOTFS/src/system-monitor.png"
-          sudo chroot "$ROOTFS" /bin/bash -eo pipefail -c '
+          sudo tee "$ROOTFS/build-i386.sh" >/dev/null <<'CHROOT_SCRIPT'
+          #!/bin/bash
+          set -eo pipefail
             test "$(dpkg --print-architecture)" = "i386"
             apt-get update -o Acquire::Retries=5
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -280,7 +282,9 @@ jobs:
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor system resources' 'Exec=/usr/bin/System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$PKG/usr/share/applications/system-monitor.desktop"
             dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.4.4-i386.deb
             dpkg-deb --info /src/artifacts/System-monitor-v0.4.4-i386.deb
-          '
+          CHROOT_SCRIPT
+          sudo chroot "$ROOTFS" /bin/bash /build-i386.sh
+          sudo rm "$ROOTFS/build-i386.sh"
           mkdir -p artifacts
           sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.4.4-i386.deb" artifacts/
           file artifacts/System-monitor-v0.4.4-i386.deb
@@ -316,7 +320,9 @@ jobs:
             sudo umount "$ROOTFS/dev" || true
           }
           trap cleanup EXIT
-          sudo chroot "$ROOTFS" /bin/bash -eo pipefail -c '
+          sudo tee "$ROOTFS/build-i386.sh" >/dev/null <<'CHROOT_SCRIPT'
+          #!/bin/bash
+          set -eo pipefail
             test "$(dpkg --print-architecture)" = "i386"
             apt-get update -o Acquire::Retries=5
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -340,7 +346,9 @@ jobs:
             cp /src/assets/icon-square.svg "$APPDIR/system-monitor.svg"
             printf '%s\n' '#!/bin/sh' 'HERE="$(dirname "$(readlink -f "$0")")"' 'exec "$HERE/usr/bin/System-monitor" "$@"' > "$APPDIR/AppRun"
             chmod +x "$APPDIR/AppRun"
-          '
+          CHROOT_SCRIPT
+          sudo chroot "$ROOTFS" /bin/bash /build-i386.sh
+          sudo rm "$ROOTFS/build-i386.sh"
           # Add the PNG icon required by AppImageTool; the SVG remains available in the AppDir.
           sudo rsvg-convert -w 256 -h 256 "$ROOTFS/src/AppDir/system-monitor.svg" -o "$ROOTFS/src/AppDir/system-monitor.png"
           # AppImageTool creates .DirIcon itself; grant the runner write access to AppDir.
