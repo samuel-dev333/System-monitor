@@ -99,13 +99,9 @@ jobs:
       - name: Prepare Windows executable icon
         shell: pwsh
         run: |
-          python -m pip install --disable-pip-version-check cairosvg pillow
-          @'
-          import cairosvg
-          from PIL import Image
-          cairosvg.svg2png(url="assets/icon-square.svg", write_to="assets/icon-square-256.png", output_width=256, output_height=256)
-          Image.open("assets/icon-square-256.png").save("assets/system-monitor.ico", format="ICO", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
-          '@ | python -
+          choco install imagemagick.app --no-progress -y
+          magick -background none assets/icon-square.svg -resize 256x256 assets/icon-square-256.png
+          magick assets/icon-square-256.png -define icon:auto-resize=256,128,64,48,32,24,16 assets/system-monitor.ico
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
         run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.4 -p:ApplicationIcon=assets/system-monitor.ico -o artifacts/windows/${{ matrix.arch }}
@@ -367,8 +363,6 @@ jobs:
           file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
           test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
           chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
-          file artifacts/System-monitor-v0.4.4-i686.AppImage
-          test -s artifacts/System-monitor-v0.4.4-i686.AppImage
       - name: Upload Linux x86 32-bit AppImage
         uses: actions/upload-artifact@v6
         with:
