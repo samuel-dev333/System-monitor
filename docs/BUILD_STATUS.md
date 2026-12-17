@@ -1,18 +1,17 @@
 # Build status
 
-## Implemented
+## Stable toolchain updated — December 16, 2026
 
-- Python API moved to `core/system_info.py`; compatibility imports remain in `system_info.py`.
-- Local HTTP dashboard routes now point to the actual root-level HTML, CSS and JavaScript files.
-- Kotlin Android application scaffold with a native metrics screen and Gradle build configuration.
-- Windows Forms desktop application scaffold using .NET 10.
-- C++17 CMake library and smoke test.
-- GitHub Actions jobs for Python tests, Android debug APK, Windows desktop build/publish and native CMake/CTest.
+- Android Gradle Plugin: 9.5.3 stable.
+- Gradle: 9.9.4 stable; AGP 9.5 requires at least Gradle 9.6.
+- Android Kotlin: AGP built-in Kotlin enabled; removed the separate `org.jetbrains.kotlin.android` plugin to avoid the deprecated integration path.
+- JDK: 17, the documented baseline for AGP 9.5.
+- Node.js: 26 LTS.
+- Python: 3.15.3 stable.
+- .NET: latest stable .NET 10 LTS servicing SDK.
+- CMake: 4.5.1 stable.
+- GitHub Actions action references updated to current stable major releases.
 
-## Validation still required
+## Validation
 
-- GitHub Actions execution after the commit must be inspected before reporting CI success.
-- Android APK must be installed and checked on supported physical devices; emulator/runner compilation does not prove compatibility with every phone.
-- Windows UI and hardware counters need runtime verification on Windows.
-- C++ library is not yet connected to Android through JNI.
-- The Android and Windows apps are initial platform-specific monitoring screens, not feature parity with the web dashboard.
+The workflow configuration is committed, but the actual builds must be checked in the GitHub Actions run for the new commit. No build success is claimed until the jobs finish successfully.
