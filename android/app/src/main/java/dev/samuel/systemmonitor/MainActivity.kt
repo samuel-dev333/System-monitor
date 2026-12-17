@@ -2,16 +2,20 @@ package dev.samuel.systemmonitor
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.graphics.Color
-import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -19,11 +23,14 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
+import java.io.File
+import java.util.Locale
 
 class MainActivity : Activity() {
     private lateinit var details: TextView
     private lateinit var actions: LinearLayout
     private var wakeLock: PowerManager.WakeLock? = null
+    private var installReferrerText = "Consultando…"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +40,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR"
+            text = "SYSTEM MONITOR 0.4.2"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -46,10 +53,15 @@ class MainActivity : Activity() {
         actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(actions)
         setContentView(ScrollView(this).apply { addView(root) })
-        addAction("Atualizar informações") { refreshInfo() }
-        addAction("Solicitar localização") { requestLocation() }
+
+        addAction("Atualizar painel") { refreshInfo() }
+        addAction("Solicitar localização") { requestPermissionsCompat(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 100) }
+        addAction("Solicitar dispositivos Wi-Fi próximos") { requestNearbyWifi() }
+        addAction("Solicitar sensores corporais") { requestBodySensors() }
+        addAction("Testar vibração") { vibrate() }
+        addAction("Abrir seletor seguro de arquivos") { openDocumentPicker() }
         addAction("Abrir otimização de bateria") { openBatterySettings() }
-        addAction("Manter CPU ativa: alternar") { toggleWakeLock() }
+        addAction("Manter CPU ativa: alternar (máx. 10 min)") { toggleWakeLock() }
         addAction("Iniciar monitoramento em primeiro plano") { startMonitor() }
         addAction("Parar monitoramento") {
             stopService(Intent(this, MonitorForegroundService::class.java))
@@ -60,53 +72,53 @@ class MainActivity : Activity() {
     }
 
     private fun addAction(label: String, action: () -> Unit) {
-        actions.addView(Button(this).apply {
-            text = label
-            setOnClickListener { action() }
-        })
+        actions.addView(Button(this).apply { text = label; setOnClickListener { action() } })
     }
 
-    private fun refreshInfo() {
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val locationGranted =
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val nearbyGranted = Build.VERSION.SDK_INT < 33 ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.NEARBY_WIFI_DEVICES) == PackageManager.PERMISSION_GRANTED
-        val wifiState = if (locationGranted || nearbyGranted) {
-            if (wifi.isWifiEnabled) "Ligado" else "Desligado"
-        } else "Permissão necessária para detalhes"
-        val batteryExempt = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
-        details.text = """
-            Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
-            Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
-            Arquitetura: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
-            Núcleos lógicos: ${Runtime.getRuntime().availableProcessors()}
-            Wi-Fi: $wifiState
-            Exceção de otimização de bateria: $batteryExempt
-            CPU ativa por solicitação: ${wakeLock?.isHeld == true}
-            Localização: ${if (locationGranted) "Autorizada" else "Não autorizada"}
-        """.trimIndent()
+    private fun requestPermissionsCompat(perms: Array<String>, code: Int) {
+        val needed = perms.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+        if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), code) else refreshInfo()
     }
 
-    private fun requestLocation() {
-        requestPermissions(
-            arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
-            100
-        )
+    private fun requestNearbyWifi() {
+        if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES), 101)
+        else refreshInfo()
+    }
+
+    private fun requestBodySensors() {
+        if (Build.VERSION.SDK_INT >= 20) requestPermissionsCompat(arrayOf(Manifest.permission.BODY_SENSORS), 102)
+    }
+
+    private fun vibrate() {
+        if (Build.VERSION.SDK_INT >= 31) {
+            val manager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
+            manager.defaultVibrator.vibrate(android.os.VibrationEffect.createOneShot(180, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+        } else {
+            @Suppress("DEPRECATION")
+            val vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
+            if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(android.os.VibrationEffect.createOneShot(180, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+            else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(180)
+            }
+        }
+    }
+
+    private fun openDocumentPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        startActivityForResult(intent, 103)
     }
 
     private fun openBatterySettings() {
         if (Build.VERSION.SDK_INT >= 23) {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+            val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                 data = android.net.Uri.parse("package:$packageName")
             }
-            try {
-                startActivity(intent)
-            } catch (_: Exception) {
-                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-            }
+            try { startActivity(request) }
+            catch (_: Exception) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         }
     }
 
@@ -116,43 +128,83 @@ class MainActivity : Activity() {
             wakeLock?.release()
             wakeLock = null
         } else {
-            wakeLock = manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:Monitor")
-            wakeLock?.setReferenceCounted(false)
-            wakeLock?.acquire(10 * 60 * 1000L)
+            wakeLock = manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:Monitor").apply {
+                setReferenceCounted(false)
+                acquire(10 * 60 * 1000L)
+            }
         }
         refreshInfo()
     }
 
     private fun startMonitor() {
         ContextCompat.startForegroundService(this, Intent(this, MonitorForegroundService::class.java))
-        refreshInfo()
     }
+
+    private fun refreshInfo() {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memory = ActivityManager.MemoryInfo().also { activityManager.getMemoryInfo(it) }
+        val locationGranted = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val nearbyGranted = Build.VERSION.SDK_INT < 33 || has(Manifest.permission.NEARBY_WIFI_DEVICES)
+        val wifiState = if (locationGranted || nearbyGranted) {
+            @Suppress("DEPRECATION")
+            if (wifi.isWifiEnabled) "Ligado" else "Desligado"
+        } else "Permissão necessária para detalhes"
+        val sensors = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val bodySensor = sensors.getDefaultSensor(Sensor.TYPE_HEART_RATE) != null
+        val ir = packageManager.hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)
+        val batteryExempt = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
+        val totalMb = memory.totalMem / (1024 * 1024)
+        val availableMb = memory.availMem / (1024 * 1024)
+        val usedMb = totalMb - availableMb
+        details.text = """
+            Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
+            Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
+            Arquitetura: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
+            Núcleos lógicos: ${Runtime.getRuntime().availableProcessors()}
+            RAM: ${usedMb} MB usados / ${totalMb} MB (${if (totalMb > 0) (usedMb * 100 / totalMb) else 0}%)
+            Wi-Fi: $wifiState
+            Localização: ${if (locationGranted) "Autorizada" else "Não autorizada"}
+            Wi-Fi próximo: ${if (nearbyGranted) "Autorizado/dispensado" else "Não autorizado"}
+            Sensor cardíaco: ${if (bodySensor) "Hardware presente" else "Não detectado"}
+            Infravermelho: ${if (ir) "Hardware presente" else "Não detectado"}
+            Sensores corporais: ${if (has(Manifest.permission.BODY_SENSORS)) "Autorizados" else "Não autorizados"}
+            Otimização de bateria ignorada: $batteryExempt
+            WakeLock: ${wakeLock?.isHeld == true}
+            Install Referrer: $installReferrerText
+            Shizuku/root: integração não ativada nesta versão
+        """.trimIndent()
+    }
+
+    private fun has(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun readInstallReferrer() {
         val client = InstallReferrerClient.newBuilder(this).build()
         client.startConnection(object : InstallReferrerStateListener {
             override fun onInstallReferrerSetupFinished(responseCode: Int) {
-                if (responseCode == InstallReferrerClient.InstallReferrerResponse.OK) {
-                    try {
-                        val referrer = client.installReferrer.installReferrer
-                        runOnUiThread { details.append("\nGoogle Play Install Referrer: ${referrer.take(160)}") }
-                    } catch (_: Exception) {
-                        runOnUiThread { details.append("\nInstall Referrer: indisponível") }
-                    } finally {
-                        client.endConnection()
-                    }
-                } else {
-                    runOnUiThread { details.append("\nInstall Referrer: não fornecido pela loja") }
-                    client.endConnection()
-                }
+                installReferrerText = if (responseCode == InstallReferrerClient.InstallReferrerResponse.OK) {
+                    try { client.installReferrer.installReferrer.take(120).ifBlank { "Sem dados" } }
+                    catch (_: Exception) { "Indisponível" }
+                } else "Não fornecido pela loja"
+                client.endConnection()
+                runOnUiThread { refreshInfo() }
             }
-            override fun onInstallReferrerServiceDisconnected() {}
+            override fun onInstallReferrerServiceDisconnected() { installReferrerText = "Conexão encerrada" }
         })
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 100) refreshInfo()
+        refreshInfo()
+    }
+
+    @Deprecated("Activity result callback retained for Android 6 compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 103 && resultCode == RESULT_OK) {
+            details.append("\nArquivo selecionado: acesso concedido somente ao item escolhido.")
+        }
     }
 
     override fun onDestroy() {
