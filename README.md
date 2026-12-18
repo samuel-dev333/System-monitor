@@ -52,6 +52,51 @@ The Windows Forms app targets .NET 10 LTS. The Build workflow installs the lates
 
 The Build workflow installs CMake 4.5.1, configures the C++17 project with Ninja, compiles it and runs CTest. The native library is not yet connected to Android through JNI.
 
+## Optional Termux integration (architecture plan)
+
+Termux is planned as an optional local Linux-tools companion for the Android application. It is not a replacement for Android's native monitoring APIs, and the Android app must continue to work when Termux is absent.
+
+### Responsibilities
+
+- **System Monitor (Kotlin):** primary UI, Android-supported device metrics, permission explanations, connection status, task approvals, output display and history.
+- **Termux:** user-installed command-line tools and scripts, such as Python, Bash, Git, Clang, CMake, SQLite and diagnostic utilities available inside the Termux environment.
+- **Termux:API:** optional access to supported Android features through its own companion app and user-granted permissions. It does not expose every Android system metric.
+- **Shizuku/Sui and Root integrations:** separate optional providers. They must not be required for the basic Termux bridge or normal monitoring.
+
+### Proposed connection: Termux RUN_COMMAND
+
+Use Termux's documented `com.termux.RUN_COMMAND` intent and `RunCommandService` for explicit command requests. The integration must:
+
+1. Detect whether the official Termux package and compatible command service are available.
+2. Explain that the user must enable external-app command access in Termux settings and grant the documented `com.termux.permission.RUN_COMMAND` permission to System Monitor where required by the installed Termux version.
+3. Offer a small, visible allowlist of built-in diagnostic tasks rather than accepting arbitrary shell text from the dashboard.
+4. Pass the executable path, arguments and working directory as separate intent fields; never concatenate user input into a shell command.
+5. Request execution only after the user starts or approves the task.
+6. Receive and display the exit code and standard output when the installed Termux version supports result callbacks.
+7. Apply timeouts, output-size limits, cancellation and clear error states.
+8. Keep the connection local; do not expose a network listener or remote command endpoint.
+
+Example task names for the future allowlist: environment summary, CPU/memory snapshot using data available to the Termux user, storage-space summary for accessible paths, tool-version report, and project-folder diagnostics. The bridge must not claim that Termux can read protected Android process data or hardware counters that Android does not expose to it.
+
+### Security and privacy
+
+- No automatic command execution on app launch or device boot.
+- No hidden background shell, remote shell, or arbitrary command editor in the initial integration.
+- Show the exact task name and purpose before execution.
+- Do not request Root or Shizuku just to connect to Termux.
+- Do not transmit private files, environment variables, tokens or command output outside the device.
+- Store task history locally and let the user clear it.
+- Treat Termux output as untrusted text; never execute returned output as another command.
+- If Termux or its permission is unavailable, show a helpful status and keep native System Monitor functions working.
+
+### Planned interface
+
+The Android app will have an **Advanced → Termux** page with installation detection, connection readiness, supported-task list, explicit Run/Cancel controls, output and exit status, and a short troubleshooting panel. Termux:API availability will be shown separately from RUN_COMMAND availability.
+
+### Implementation status
+
+This section documents the architecture only. The bridge, Android intent handling, allowlist, callbacks and UI are not implemented yet. They must be added incrementally and tested on-device before being described as working.
+
 ## Build workflow
 
 The workflow at `.github/workflows/build.yml` intentionally selects stable release channels and excludes Alpha, Beta, RC, EAP, nightly and preview toolchains. Successful builds still need device-level Android and Windows runtime checks.
