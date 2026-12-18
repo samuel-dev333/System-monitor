@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.9
+
+- Add thermal-status monitoring on Android 10+ with lifecycle-safe listener registration and a fallback on older versions.
+- Display battery temperature when exposed by the device and show Usage Access authorization state.
+- Add optional last-24-hour app usage summaries through UsageStatsManager; the user must enable Usage Access in Android Settings.
+- Keep privileged BATTERY_STATS, notification access, overlays and cross-app performance manipulation out of this release.
+- Increment Android versionCode to 9 and versionName to 0.4.9.
+
+
 ## 0.4.8
 
 - Add a native Game Booster section that detects Android-classified games and provides direct launch shortcuts.

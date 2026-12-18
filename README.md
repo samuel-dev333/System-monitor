@@ -1,4 +1,4 @@
-# System Monitor — v0.4.8
+# System Monitor — v0.4.9
 
 Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
 
@@ -73,6 +73,14 @@ Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permiss
 
 The workflow at `.github/workflows/build.yml` intentionally selects stable release channels and excludes Alpha, Beta, RC, EAP, nightly and preview toolchains. Successful builds still need device-level Android and Windows runtime checks.
 
+
+## Advanced Android diagnostics (v0.4.9)
+
+- Thermal status uses `PowerManager.OnThermalStatusChangedListener` on Android 10+; older versions show an unavailable status.
+- Battery temperature is shown only when exposed by the device's standard battery broadcast.
+- Optional app-usage summaries use `UsageStatsManager` for the last 24 hours. The user must enable **Usage access** manually in Android Settings.
+- `SensorManager`, `BatteryManager` and `ActivityManager` provide the sensor inventory, battery and memory information shown by the dashboard.
+- `BATTERY_STATS` is privileged and is not requested. Notification access and overlay windows are not enabled because current features do not need them. `PerformanceHintManager` is not used to imply control over third-party games.
 
 ## Game Booster (Android)
 

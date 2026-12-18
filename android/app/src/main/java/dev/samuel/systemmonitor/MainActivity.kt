@@ -3,6 +3,8 @@ package dev.samuel.systemmonitor
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.AppOpsManager
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -37,6 +39,8 @@ class MainActivity : Activity() {
     private lateinit var gameActions: LinearLayout
     private var wakeLock: PowerManager.WakeLock? = null
     private var installReferrerText = "Consultando…"
+    private var thermalStatusText = "Não disponível neste Android"
+    private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,7 +50,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.4.8"
+            text = "SYSTEM MONITOR 0.4.9"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -76,6 +80,8 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
         addAction("Atualizar painel") { refreshInfo() }
         addAction("Atualizar lista de jogos") { loadGames() }
+        addAction("Estatísticas de uso (últimas 24 horas)") { showUsageStats() }
+        addAction("Autorizar estatísticas de uso") { openUsageAccessSettings() }
         addAction("Conectar ao Termux") {
             Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
             refreshInfo()
@@ -100,10 +106,62 @@ class MainActivity : Activity() {
             refreshInfo()
         }
         loadGames()
+        registerThermalListener()
         refreshInfo()
         readInstallReferrer()
     }
 
+
+    private fun registerThermalListener() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val manager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            thermalListener = PowerManager.OnThermalStatusChangedListener { status ->
+                thermalStatusText = thermalStatusLabel(status)
+                runOnUiThread { refreshInfo() }
+            }
+            manager.addThermalStatusListener(mainExecutor, thermalListener!!)
+        }
+    }
+
+    private fun thermalStatusLabel(status: Int): String = when (status) {
+        PowerManager.THERMAL_STATUS_NONE -> "Normal"
+        PowerManager.THERMAL_STATUS_LIGHT -> "Leve"
+        PowerManager.THERMAL_STATUS_MODERATE -> "Moderado"
+        PowerManager.THERMAL_STATUS_SEVERE -> "Elevado"
+        PowerManager.THERMAL_STATUS_CRITICAL -> "Crítico"
+        PowerManager.THERMAL_STATUS_EMERGENCY -> "Emergência"
+        PowerManager.THERMAL_STATUS_SHUTDOWN -> "Desligamento térmico"
+        else -> "Desconhecido"
+    }
+
+    private fun hasUsageAccess(): Boolean {
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        @Suppress("DEPRECATION")
+        return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun openUsageAccessSettings() {
+        try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        catch (_: Exception) { Toast.makeText(this, "Configuração de acesso de uso indisponível.", Toast.LENGTH_LONG).show() }
+    }
+
+    private fun showUsageStats() {
+        if (!hasUsageAccess()) {
+            Toast.makeText(this, "Autorize Estatísticas de uso nas configurações do Android.", Toast.LENGTH_LONG).show()
+            openUsageAccessSettings()
+            return
+        }
+        val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val end = System.currentTimeMillis()
+        val start = end - 24L * 60L * 60L * 1000L
+        val rows = usage.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
+            .filter { it.totalTimeInForeground > 0L }.sortedByDescending { it.totalTimeInForeground }.take(8)
+        val report = if (rows.isEmpty()) "Nenhuma estatística disponível para as últimas 24 horas." else rows.joinToString("\n") {
+            val minutes = it.totalTimeInForeground / 60000L
+            "${it.packageName}: ${minutes / 60} h ${minutes % 60} min"
+        }
+        details.append("\n\nUSO DE APLICATIVOS — ÚLTIMAS 24 HORAS\n$report")
+    }
 
     private fun loadGames() {
         gameActions.removeAllViews()
@@ -273,6 +331,9 @@ class MainActivity : Activity() {
             RAM: ${usedMb} MB usados / ${totalMb} MB ($ramPercent%)
             Armazenamento interno: $storageSummary
             Bateria: ${if (batteryPercent >= 0) "$batteryPercent%" else "Indisponível"} · ${if (charging) "Carregando" else "Não carregando"}
+            Temperatura da bateria: ${battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)?.let { if (it >= 0) String.format(Locale.getDefault(), "%.1f °C", it / 10.0) else "Indisponível" } ?: "Indisponível"}
+            Estado térmico do sistema: $thermalStatusText
+            Acesso às estatísticas de uso: ${if (hasUsageAccess()) "Autorizado" else "Não autorizado"}
             Tempo ligado: ${uptime / 60} h ${uptime % 60} min
             Sensores detectados: $sensorCount
             Tráfego acumulado: $traffic
@@ -320,7 +381,17 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::details.isInitialized) refreshInfo()
+    }
+
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val manager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            thermalListener?.let { manager.removeThermalStatusListener(it) }
+        }
+        thermalListener = null
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         super.onDestroy()
