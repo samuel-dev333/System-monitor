@@ -31,7 +31,24 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q core main.py
       - run: node --check app.js
+      - run: sh -n scripts/system-report.sh
+      - run: sh scripts/system-report.sh
       - run: python -m unittest discover -s tests -v
+
+  native-cpp:
+    name: Build and test native C++17 library
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: 4.5.1
+      - name: Configure native project
+        run: cmake -S native -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Compile native library and smoke test
+        run: cmake --build build/native --parallel
+      - name: Run native tests
+        run: ctest --test-dir build/native --output-on-failure
 
   android:
     name: Android universal APK
