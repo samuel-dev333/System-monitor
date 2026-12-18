@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.11
+
+- Fix the Super-Linter file-filter YAML value that prevented GitHub from parsing and scheduling the build workflow.
+- Confirm the Scorecard job remains isolated in its dedicated workflow and is no longer referenced by the release job.
+- Synchronize Android versionCode 21, versionName 0.5.11 and all release artifact labels.
+
 ## 0.5.10
 
 - Remove the legacy in-workflow Scorecard job so OIDC publication is handled only by the isolated Scorecard workflow.

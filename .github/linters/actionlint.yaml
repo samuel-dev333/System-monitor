@@ -1,7 +1,0 @@
-self-hosted-runner:
-  labels:
-    - ubuntu-26.04
-paths:
-  .github/workflows/scorecard.yml:
-    ignore:
-      - 'cache-mode'
