@@ -219,6 +219,8 @@ jobs:
           EOF
           cp "$APPDIR/system-monitor.desktop" "$APPDIR/usr/share/applications/system-monitor.desktop"
           cp assets/com.samueldev333.SystemMonitor.metainfo.xml "$APPDIR/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
+          # Compatibility filename expected by AppImage upstream-metadata checks.
+          cp assets/com.samueldev333.SystemMonitor.metainfo.xml "$APPDIR/usr/share/metainfo/system-monitor.appdata.xml"
           cp assets/icon-square.svg "$APPDIR/system-monitor.svg"
           rsvg-convert -w 256 -h 256 "$APPDIR/system-monitor.svg" -o "$APPDIR/system-monitor.png"
           cat > "$APPDIR/AppRun" <<'EOF'
@@ -347,6 +349,8 @@ jobs:
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/system-monitor.desktop"
             cp "$APPDIR/system-monitor.desktop" "$APPDIR/usr/share/applications/system-monitor.desktop"
             cp /src/assets/com.samueldev333.SystemMonitor.metainfo.xml "$APPDIR/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
+            # Compatibility filename expected by AppImage upstream-metadata checks.
+            cp /src/assets/com.samueldev333.SystemMonitor.metainfo.xml "$APPDIR/usr/share/metainfo/system-monitor.appdata.xml"
             cp /src/assets/icon-square.svg "$APPDIR/system-monitor.svg"
             printf '%s\n' '#!/bin/sh' 'HERE="$(dirname "$(readlink -f "$0")")"' 'exec "$HERE/usr/bin/System-monitor" "$@"' > "$APPDIR/AppRun"
             chmod +x "$APPDIR/AppRun"
