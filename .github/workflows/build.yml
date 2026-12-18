@@ -1,4 +1,4 @@
-name: System Monitor v0.5.1 builds (Android, Linux, Windows, ChromeOS)
+name: System Monitor v0.5.2 builds (Android, Linux, Windows, ChromeOS)
 
 on:
   push:
@@ -85,13 +85,13 @@ jobs:
           APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
           mkdir -p artifacts/android
-          cp "$APK" artifacts/android/System-monitor-v0.5.1.apk
-          unzip -l artifacts/android/System-monitor-v0.5.1.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
+          cp "$APK" artifacts/android/System-monitor-v0.5.2.apk
+          unzip -l artifacts/android/System-monitor-v0.5.2.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
       - name: Upload Android universal APK
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.5.1-android-universal
-          path: artifacts/android/System-monitor-v0.5.1.apk
+          name: System-monitor-v0.5.2-android-universal
+          path: artifacts/android/System-monitor-v0.5.2.apk
           if-no-files-found: error
 
   windows:
@@ -121,19 +121,19 @@ jobs:
           magick assets/icon-square-256.png -define icon:auto-resize=256,128,64,48,32,24,16 assets/system-monitor.ico
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
-        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.5.1 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.5.2 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
       - name: Rename Windows executable for release
         shell: pwsh
         run: |
-          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.1.exe"
-          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.1-${{ matrix.arch }}.exe"
+          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.2.exe"
+          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.2-${{ matrix.arch }}.exe"
           if (!(Test-Path $source)) { throw "Missing Windows executable: $source" }
           Move-Item $source $target
       - name: Upload Windows executable
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.5.1-windows-${{ matrix.arch }}
-          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.1-${{ matrix.arch }}.exe
+          name: System-monitor-v0.5.2-windows-${{ matrix.arch }}
+          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.2-${{ matrix.arch }}.exe
           if-no-files-found: error
 
   linux:
@@ -166,17 +166,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Build native Linux executable
-        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.5.1 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
+        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.5.2 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
       - name: Build Debian package
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           PKG="$PWD/pkgroot"
-          install -D -m 0755 dist/System-monitor-v0.5.1 "$PKG/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v0.5.2 "$PKG/usr/bin/System-monitor"
           install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
           Package: system-monitor
-          Version: 0.5.1
+          Version: 0.5.2
           Section: utils
           Priority: optional
           Architecture: ${{ matrix.deb_arch }}
@@ -197,15 +197,15 @@ jobs:
           Categories=System;Monitor;
           EOF
           install -D -m 0644 assets/com.samueldev333.SystemMonitor.metainfo.xml "$PKG/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
-          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.5.1-${{ matrix.deb_arch }}.deb"
-          dpkg-deb --info "artifacts/System-monitor-v0.5.1-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.5.2-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --info "artifacts/System-monitor-v0.5.2-${{ matrix.deb_arch }}.deb"
       - name: Build AppImage
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           APPDIR="$PWD/AppDir"
-          install -D -m 0755 dist/System-monitor-v0.5.1 "$APPDIR/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v0.5.2 "$APPDIR/usr/bin/System-monitor"
           install -d "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
           cat > "$APPDIR/com.samueldev333.SystemMonitor.desktop" <<'EOF'
           [Desktop Entry]
@@ -231,15 +231,15 @@ jobs:
           chmod +x appimagetool
           ./appimagetool --appimage-extract
           test -x squashfs-root/AppRun
-          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.5.1-${{ matrix.arch }}.AppImage"
-          file "artifacts/System-monitor-v0.5.1-${{ matrix.arch }}.AppImage"
+          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.5.2-${{ matrix.arch }}.AppImage"
+          file "artifacts/System-monitor-v0.5.2-${{ matrix.arch }}.AppImage"
       - name: Upload Linux packages
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.5.1-linux-${{ matrix.arch }}
+          name: System-monitor-v0.5.2-linux-${{ matrix.arch }}
           path: |
-            artifacts/System-monitor-v0.5.1-${{ matrix.deb_arch }}.deb
-            artifacts/System-monitor-v0.5.1-${{ matrix.arch }}.AppImage
+            artifacts/System-monitor-v0.5.2-${{ matrix.deb_arch }}.deb
+            artifacts/System-monitor-v0.5.2-${{ matrix.arch }}.AppImage
           if-no-files-found: error
 
   linux-x86-32:
@@ -272,32 +272,32 @@ jobs:
             /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
             cd /src
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v0.5.1 \
+              --name System-monitor-v0.5.2 \
               --add-data "index.html:." --add-data "style.css:." \
               --add-data "app.js:." main.py
             PKG=/tmp/system-monitor-pkg
-            install -D -m 0755 dist/System-monitor-v0.5.1 "$PKG/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v0.5.2 "$PKG/usr/bin/System-monitor"
             install -d "$PKG/DEBIAN"
-            printf '%s\n' 'Package: system-monitor' 'Version: 0.5.1' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
+            printf '%s\n' 'Package: system-monitor' 'Version: 0.5.2' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
             install -d /src/artifacts
             install -d "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/256x256/apps"
             install -m 0644 /src/system-monitor.png "$PKG/usr/share/icons/hicolor/256x256/apps/system-monitor.png"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor system resources' 'Exec=/usr/bin/System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$PKG/usr/share/applications/com.samueldev333.SystemMonitor.desktop"
             install -D -m 0644 /src/assets/com.samueldev333.SystemMonitor.metainfo.xml "$PKG/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
-            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.5.1-i386.deb
-            dpkg-deb --info /src/artifacts/System-monitor-v0.5.1-i386.deb
+            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.5.2-i386.deb
+            dpkg-deb --info /src/artifacts/System-monitor-v0.5.2-i386.deb
           CHROOT_SCRIPT
           sudo chroot "$ROOTFS" /bin/bash /build-i386.sh
           sudo rm "$ROOTFS/build-i386.sh"
           mkdir -p artifacts
-          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.5.1-i386.deb" artifacts/
-          file artifacts/System-monitor-v0.5.1-i386.deb
-          test -s artifacts/System-monitor-v0.5.1-i386.deb
+          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.5.2-i386.deb" artifacts/
+          file artifacts/System-monitor-v0.5.2-i386.deb
+          test -s artifacts/System-monitor-v0.5.2-i386.deb
       - name: Upload Linux x86 32-bit DEB
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.5.1-linux-x86
-          path: artifacts/System-monitor-v0.5.1-i386.deb
+          name: System-monitor-v0.5.2-linux-x86
+          path: artifacts/System-monitor-v0.5.2-i386.deb
           if-no-files-found: error
 
   linux-x86-32-appimage:
@@ -338,11 +338,11 @@ jobs:
             cd /src
             mkdir -p /src/artifacts
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v0.5.1 \
+              --name System-monitor-v0.5.2 \
               --add-data "index.html:." --add-data "style.css:." \
               --add-data "app.js:." main.py
             APPDIR=/src/AppDir
-            install -D -m 0755 dist/System-monitor-v0.5.1 "$APPDIR/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v0.5.2 "$APPDIR/usr/bin/System-monitor"
             mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/com.samueldev333.SystemMonitor.desktop"
             cp "$APPDIR/com.samueldev333.SystemMonitor.desktop" "$APPDIR/usr/share/applications/com.samueldev333.SystemMonitor.desktop"
@@ -368,15 +368,15 @@ jobs:
           APPIMAGETOOL="$RUNNER_TEMP/squashfs-root/AppRun"
           test -x "$APPIMAGETOOL"
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
-          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.1-i686.AppImage"
-          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.1-i686.AppImage"
-          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.1-i686.AppImage"
-          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.1-i686.AppImage"
+          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.2-i686.AppImage"
+          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.2-i686.AppImage"
+          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.2-i686.AppImage"
+          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.2-i686.AppImage"
       - name: Upload Linux x86 32-bit AppImage
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.5.1-linux-x86-appimage
-          path: artifacts/System-monitor-v0.5.1-i686.AppImage
+          name: System-monitor-v0.5.2-linux-x86-appimage
+          path: artifacts/System-monitor-v0.5.2-i686.AppImage
           if-no-files-found: error
 
   chromeos-compatibility:
@@ -388,17 +388,17 @@ jobs:
       - name: Download Android APK
         uses: actions/download-artifact@v7
         with:
-          name: System-monitor-v0.5.1-android-universal
+          name: System-monitor-v0.5.2-android-universal
           path: chromeos/android
       - name: Download Linux x86_64 packages
         uses: actions/download-artifact@v7
         with:
-          name: System-monitor-v0.5.1-linux-x86_64
+          name: System-monitor-v0.5.2-linux-x86_64
           path: chromeos/linux-x86_64
       - name: Download Linux ARM64 packages
         uses: actions/download-artifact@v7
         with:
-          name: System-monitor-v0.5.1-linux-arm64
+          name: System-monitor-v0.5.2-linux-arm64
           path: chromeos/linux-arm64
       - name: Validate ChromeOS Android and Linux compatibility inputs
         shell: bash
@@ -406,15 +406,15 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y dpkg-dev file unzip
-          APK="chromeos/android/System-monitor-v0.5.1.apk"
+          APK="chromeos/android/System-monitor-v0.5.2.apk"
           test -s "$APK"
           unzip -t "$APK" >/dev/null
           grep -Fq 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
           grep -Fq 'android:name="android.hardware.touchscreen" android:required="false"' android/app/src/main/AndroidManifest.xml
-          test "$(dpkg-deb -f chromeos/linux-x86_64/System-monitor-v0.5.1-amd64.deb Architecture)" = "amd64"
-          test "$(dpkg-deb -f chromeos/linux-arm64/System-monitor-v0.5.1-arm64.deb Architecture)" = "arm64"
-          file chromeos/linux-x86_64/System-monitor-v0.5.1-x86_64.AppImage
-          file chromeos/linux-arm64/System-monitor-v0.5.1-arm64.AppImage
+          test "$(dpkg-deb -f chromeos/linux-x86_64/System-monitor-v0.5.2-amd64.deb Architecture)" = "amd64"
+          test "$(dpkg-deb -f chromeos/linux-arm64/System-monitor-v0.5.2-arm64.deb Architecture)" = "arm64"
+          file chromeos/linux-x86_64/System-monitor-v0.5.2-x86_64.AppImage
+          file chromeos/linux-arm64/System-monitor-v0.5.2-arm64.AppImage
           echo "ChromeOS compatibility package checks passed. Android APK and Crostini-compatible Linux packages are present."
 
   release:
@@ -436,19 +436,19 @@ jobs:
           find release-assets -maxdepth 1 -type f -printf '%f\n' | sort
           test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 10
           for asset in \
-            System-monitor-v0.5.1.apk \
-            System-monitor-v0.5.1-x64.exe \
-            System-monitor-v0.5.1-arm64.exe \
-            System-monitor-v0.5.1-x86.exe \
-            System-monitor-v0.5.1-amd64.deb \
-            System-monitor-v0.5.1-x86_64.AppImage \
-            System-monitor-v0.5.1-arm64.deb \
-            System-monitor-v0.5.1-arm64.AppImage \
-            System-monitor-v0.5.1-i386.deb \
-            System-monitor-v0.5.1-i686.AppImage; do
+            System-monitor-v0.5.2.apk \
+            System-monitor-v0.5.2-x64.exe \
+            System-monitor-v0.5.2-arm64.exe \
+            System-monitor-v0.5.2-x86.exe \
+            System-monitor-v0.5.2-amd64.deb \
+            System-monitor-v0.5.2-x86_64.AppImage \
+            System-monitor-v0.5.2-arm64.deb \
+            System-monitor-v0.5.2-arm64.AppImage \
+            System-monitor-v0.5.2-i386.deb \
+            System-monitor-v0.5.2-i686.AppImage; do
             test -s "release-assets/$asset"
           done
-          if ! gh release view v0.5.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create v0.5.1 --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.5.1" --notes "System Monitor 0.5.1. Downloads are provided as individual APK, EXE, DEB and AppImage files."
+          if ! gh release view v0.5.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v0.5.2 --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.5.2" --notes "System Monitor 0.5.2. Downloads are provided as individual APK, EXE, DEB and AppImage files."
           fi
-          gh release upload v0.5.1 --repo "$GITHUB_REPOSITORY" release-assets/* --clobber
+          gh release upload v0.5.2 --repo "$GITHUB_REPOSITORY" release-assets/* --clobber
