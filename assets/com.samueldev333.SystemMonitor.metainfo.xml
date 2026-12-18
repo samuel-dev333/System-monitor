@@ -13,7 +13,7 @@
     <name>Samuel-Dev333</name>
   </developer>
   <url type="homepage">https://github.com/samuel-dev333/System-monitor</url>
-  <launchable type="desktop-id">system-monitor.desktop</launchable>
+  <launchable type="desktop-id">com.samueldev333.SystemMonitor.desktop</launchable>
   <releases>
     <release version="0.5.1" date="2026-12-18"/>
   </releases>
