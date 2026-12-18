@@ -57,8 +57,8 @@ object TermuxBridge {
             putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("SYSTEM_MONITOR_TERMUX_OK"))
             putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
-            putExtra("com.termux.RUN_COMMAND_LABEL", "System Monitor connection test")
-            putExtra("com.termux.RUN_COMMAND_DESCRIPTION", "Tests the local System Monitor to Termux bridge.")
+            putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL", "System Monitor connection test")
+            putExtra("com.termux.RUN_COMMAND_COMMAND_DESCRIPTION", "Tests the local System Monitor to Termux bridge.")
             putExtra("com.termux.RUN_COMMAND_PENDING_INTENT", resultIntent)
         }
 
