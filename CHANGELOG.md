@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.5
+
+- Add Android internal-storage usage, battery state, cumulative network traffic, sensor inventory and uptime to the dashboard.
+- Preserve existing Termux, permission, foreground-service and safe file-picker actions.
+- Increment Android versionCode to 5 and versionName to 0.4.5.
+
+
 ## 0.4.4
 
 - Add the square System Monitor logo to Windows executables and Linux DEB packages.

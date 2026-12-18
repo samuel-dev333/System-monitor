@@ -10,6 +10,10 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.BatteryManager
+import android.os.StatFs
+import android.net.TrafficStats
+import android.content.IntentFilter
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.Vibrator
@@ -41,7 +45,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.4.4"
+            text = "SYSTEM MONITOR 0.4.5"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -164,12 +168,36 @@ class MainActivity : Activity() {
         val totalMb = memory.totalMem / (1024 * 1024)
         val availableMb = memory.availMem / (1024 * 1024)
         val usedMb = totalMb - availableMb
+        val ramPercent = if (totalMb > 0) usedMb * 100 / totalMb else 0
+        val storageSummary = try {
+            val stats = StatFs(filesDir.absolutePath)
+            val total = stats.totalBytes
+            val used = (total - stats.availableBytes).coerceAtLeast(0)
+            val percent = if (total > 0) used * 100 / total else 0
+            String.format(Locale.getDefault(), "%.1f / %.1f GB (%d%%)", used / 1073741824.0, total / 1073741824.0, percent)
+        } catch (_: Exception) { "Indisponível" }
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryLevel = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val batteryScale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val batteryStatus = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val batteryPercent = if (batteryLevel >= 0 && batteryScale > 0) batteryLevel * 100 / batteryScale else -1
+        val charging = batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING || batteryStatus == BatteryManager.BATTERY_STATUS_FULL
+        val rx = TrafficStats.getTotalRxBytes()
+        val tx = TrafficStats.getTotalTxBytes()
+        val traffic = if (rx >= 0 && tx >= 0) "Recebido: ${rx / 1048576} MB · Enviado: ${tx / 1048576} MB" else "Indisponível"
+        val sensorCount = sensors.getSensorList(Sensor.TYPE_ALL).size
+        val uptime = android.os.SystemClock.elapsedRealtime() / 60000L
         details.text = """
             Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
             Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
             Arquitetura: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
             Núcleos lógicos: ${Runtime.getRuntime().availableProcessors()}
-            RAM: ${usedMb} MB usados / ${totalMb} MB (${if (totalMb > 0) (usedMb * 100 / totalMb) else 0}%)
+            RAM: ${usedMb} MB usados / ${totalMb} MB ($ramPercent%)
+            Armazenamento interno: $storageSummary
+            Bateria: ${if (batteryPercent >= 0) "$batteryPercent%" else "Indisponível"} · ${if (charging) "Carregando" else "Não carregando"}
+            Tempo ligado: ${uptime / 60} h ${uptime % 60} min
+            Sensores detectados: $sensorCount
+            Tráfego acumulado: $traffic
             Wi-Fi: $wifiState
             Localização: ${if (locationGranted) "Autorizada" else "Não autorizada"}
             Wi-Fi próximo: ${if (nearbyGranted) "Autorizado/dispensado" else "Não autorizado"}
