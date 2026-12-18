@@ -1,4 +1,4 @@
-# System Monitor — v0.4.7
+# System Monitor — v0.4.8
 
 Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
 
@@ -72,3 +72,8 @@ Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permiss
 ## Build workflow
 
 The workflow at `.github/workflows/build.yml` intentionally selects stable release channels and excludes Alpha, Beta, RC, EAP, nightly and preview toolchains. Successful builds still need device-level Android and Windows runtime checks.
+
+
+## Game Booster (Android)
+
+The native Game Booster section detects launchable apps that Android classifies as games (Android 8.0+), lists them alphabetically and opens the selected game. Detection follows the category declared by each installed app, so some games may not appear. The module does not kill background processes, change protected CPU/GPU settings, bypass thermal limits or claim artificial FPS gains. Android and the device firmware retain control of scheduling, graphics and thermal management.

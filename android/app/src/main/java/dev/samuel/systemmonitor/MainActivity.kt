@@ -34,6 +34,7 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var details: TextView
     private lateinit var actions: LinearLayout
+    private lateinit var gameActions: LinearLayout
     private var wakeLock: PowerManager.WakeLock? = null
     private var installReferrerText = "Consultando…"
 
@@ -45,7 +46,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.4.7"
+            text = "SYSTEM MONITOR 0.4.8"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -57,10 +58,24 @@ class MainActivity : Activity() {
         root.addView(details)
         actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(actions)
+        root.addView(TextView(this).apply {
+            text = "GAME BOOSTER"
+            textSize = 20f
+            setTextColor(Color.rgb(120, 190, 255))
+            setPadding(0, 24, 0, 8)
+        })
+        root.addView(TextView(this).apply {
+            text = "Atalhos para jogos instalados e monitoramento básico. O Android controla CPU/GPU e temperatura; este módulo não promete aumento artificial de FPS."
+            textSize = 13f
+            setTextColor(Color.rgb(170, 185, 205))
+        })
+        gameActions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(gameActions)
         setContentView(ScrollView(this).apply { addView(root) })
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
         addAction("Atualizar painel") { refreshInfo() }
+        addAction("Atualizar lista de jogos") { loadGames() }
         addAction("Conectar ao Termux") {
             Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
             refreshInfo()
@@ -84,8 +99,64 @@ class MainActivity : Activity() {
             stopService(Intent(this, MonitorForegroundService::class.java))
             refreshInfo()
         }
+        loadGames()
         refreshInfo()
         readInstallReferrer()
+    }
+
+
+    private fun loadGames() {
+        gameActions.removeAllViews()
+        val header = TextView(this).apply {
+            text = "Jogos reconhecidos pelo Android"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setPadding(0, 12, 0, 8)
+        }
+        gameActions.addView(header)
+        if (Build.VERSION.SDK_INT < 26) {
+            gameActions.addView(TextView(this).apply {
+                text = "A classificação automática de jogos exige Android 8 ou superior."
+                setTextColor(Color.LTGRAY)
+            })
+            return
+        }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val games = packageManager.queryIntentActivities(launcher, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .filter { it.activityInfo.applicationInfo.category == android.content.pm.ApplicationInfo.CATEGORY_GAME }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (games.isEmpty()) {
+            gameActions.addView(TextView(this).apply {
+                text = "Nenhum jogo foi identificado automaticamente. A lista depende da categoria informada por cada aplicativo."
+                setTextColor(Color.LTGRAY)
+                textSize = 13f
+            })
+            return
+        }
+        games.forEach { item ->
+            val label = item.loadLabel(packageManager).toString()
+            gameActions.addView(Button(this).apply {
+                text = "▶  $label"
+                setOnClickListener {
+                    val launch = Intent(Intent.ACTION_MAIN).apply {
+                        component = android.content.ComponentName(item.activityInfo.packageName, item.activityInfo.name)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    try { startActivity(launch) }
+                    catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Não foi possível abrir $label", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            })
+        }
+        gameActions.addView(TextView(this).apply {
+            text = "${games.size} jogo(s) encontrado(s). O botão abre o jogo escolhido; não encerra processos nem altera configurações protegidas do sistema."
+            textSize = 12f
+            setTextColor(Color.rgb(170, 185, 205))
+            setPadding(0, 8, 0, 12)
+        })
     }
 
     private fun addAction(label: String, action: () -> Unit) {

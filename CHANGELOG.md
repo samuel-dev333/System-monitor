@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.8
+
+- Add a native Game Booster section that detects Android-classified games and provides direct launch shortcuts.
+- Keep the feature compatible with Android 8+ game categorization and clearly document that CPU/GPU scheduling remains system-controlled.
+- Increment Android versionCode to 8 and versionName to 0.4.8.
+
 ## 0.4.7
 
 - Add user-started allowlisted Termux RUN_COMMAND tasks for kernel, accessible storage, battery and Wi-Fi diagnostics.
