@@ -1,7 +1,7 @@
-# System Monitor 0.5.5 — Feature Roadmap
+# System Monitor 0.5.6 — Feature Roadmap
 
 ## Status
-This is the complete requested feature scope, not a claim that every item is implemented in v0.5.5. Existing working features must be preserved. A feature is delivered only after implementation, platform capability checks, automated tests and regression tests pass.
+This is the complete requested feature scope, not a claim that every item is implemented in v0.5.6. Existing working features must be preserved. A feature is delivered only after implementation, platform capability checks, automated tests and regression tests pass.
 
 ## Monitoring and hardware
 - CPU: total/per-core load, frequency and history.

@@ -19,7 +19,7 @@
 The Build workflow configuration is committed, but the actual builds must be checked in the GitHub Actions run for the new commit. No build success is claimed until the jobs finish successfully.
 
 
-## Release Engineering v0.5.5
+## Release Engineering v0.5.6
 
 - All build and validation jobs remain mandatory dependencies of the release job.
 - Linux ELF and Windows PE checks validate exact target machine types.
@@ -29,4 +29,7 @@ The Build workflow configuration is committed, but the actual builds must be che
 - Failed, skipped or inconclusive mandatory checks block publication.
 - Physical-device runtime validation remains separate from structural CI checks.
 
-The v0.5.5 workflow run must be inspected before claiming successful builds or publication.
+The v0.5.6 workflow run must be inspected before claiming successful builds or publication.
+
+
+The prior v0.5.5 workflow definition was invalid because the release job was placed outside the jobs map. v0.5.6 corrects the job indentation and the AppStream validation shell block. Verify the new Actions run before claiming success.

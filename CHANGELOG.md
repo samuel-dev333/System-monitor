@@ -1,13 +1,18 @@
 # Changelog
 
-## 0.5.5
+## 0.5.6
 
-- Fix Linux ARM64 AppImage metadata validation by adding the AppStream developer identifier.
-- Tighten compatibility checks to verify exact Linux ELF and Windows PE architectures.
-- Add release manifest generation, SHA-256 checksums, validation report and CycloneDX SBOM for Python dependencies.
-- Add GitHub build-provenance attestations and draft-first publication with remote asset verification.
-- Add release-engineering documentation and the complete, explicitly non-shipped feature roadmap.
-- Synchronize Android versionCode 15, versionName 0.5.5 and visible application version labels.
+- Correct the release job indentation so GitHub Actions recognizes it as a job under the jobs section.
+- Repair the AppStream validation shell step and keep metadata validation inside the quality audit.
+- Preserve exact architecture checks, draft-first release publication, remote asset verification, SHA-256, SBOM and provenance gates.
+- Synchronize Android versionCode 16, versionName 0.5.6 and all visible application version labels.
+
+## 0.5.5 (superseded CI iteration)
+
+- Added release manifest generation, SHA-256 checksums, validation report and CycloneDX SBOM for Python dependencies.
+- Added GitHub build-provenance attestations and draft-first publication with remote asset verification.
+- Added release-engineering documentation and the requested feature roadmap.
+- The v0.5.5 workflow configuration was invalid and did not produce a successful build or release; this iteration is superseded by v0.5.6.
 
 ## 0.5.1
 
