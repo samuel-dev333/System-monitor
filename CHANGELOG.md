@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.7
+
+- Fix DEB package validation by capturing the full package listing before searching, avoiding a false SIGPIPE failure under pipefail.
+- Synchronize Android versionCode 17, versionName 0.5.7, desktop labels, package names and release metadata.
+- Keep release publication blocked unless every build, regression, compatibility and security gate passes.
+- Add an engineering plan for a secure extension system, extension SDK, build profiles and expanded package formats; these are proposals, not shipped features.
+
 ## 0.5.6
 
 - Correct the release job indentation so GitHub Actions recognizes it as a job under the jobs section.

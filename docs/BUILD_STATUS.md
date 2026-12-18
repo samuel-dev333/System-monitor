@@ -1,35 +1,35 @@
 # Build status
 
-## Stable toolchain updated — December 16, 2026
+## Current release candidate: v0.5.7
 
+- Source branch: `main`.
+- Android versionCode: 17.
+- Android versionName: 0.5.7.
 - Android Gradle Plugin: 9.5.3 stable.
-- Gradle: 9.9.4 stable; AGP 9.5 requires at least Gradle 9.6.
-- Android Kotlin: AGP built-in Kotlin enabled; removed the separate `org.jetbrains.kotlin.android` plugin to avoid the deprecated integration path.
-- JDK: 17, the documented baseline for AGP 9.5.
+- Gradle: 9.9.4 stable.
+- Android Kotlin: AGP built-in Kotlin integration.
+- JDK: 17.
 - Node.js: 26 LTS.
 - Python: 3.15.3 stable.
 - .NET: latest stable .NET 10 LTS servicing SDK.
 - CMake: 4.5.1 stable.
-- GitHub Actions action references updated to current stable major releases.
-- Workflow file: `.github/workflows/build.yml`; workflow display name and concurrency group use the Build identity.
-- Windows job runner: `windows-2025` (Windows Server 2025 with the current stable Visual Studio image (Visual Studio 2027 as of December 2026)).
+- GitHub Actions: stable major action releases.
+- Linux runner: Ubuntu 26.04; Windows runner: Windows Server 2025.
 
-## Validation
+## Previous run diagnosis
 
-The Build workflow configuration is committed, but the actual builds must be checked in the GitHub Actions run for the new commit. No build success is claimed until the jobs finish successfully.
+The v0.5.6 run `50352660009` completed with a failure in the independent package-compatibility job. All platform build jobs and the independent quality/security audit passed. The release job was correctly skipped.
 
+The failure was a validator false negative: `dpkg-deb --contents` was piped to `grep -q` while `pipefail` was enabled. Early termination by grep could signal SIGPIPE to the package-listing process. The v0.5.7 workflow writes the complete listing to a temporary file before searching it, then extracts the package and independently verifies the executable and exact ELF architecture. The architecture and payload checks remain mandatory.
 
-## Release Engineering v0.5.6
+## Required verification
 
-- All build and validation jobs remain mandatory dependencies of the release job.
-- Linux ELF and Windows PE checks validate exact target machine types.
-- AppStream metadata includes the developer identifier required by current validation.
-- Release generation produces SHA-256 checksums, a JSON manifest, a validation report and a Python dependency SBOM.
-- GitHub build provenance is attested; assets are uploaded to a draft release and checked by remote filename and byte size before publication.
-- Failed, skipped or inconclusive mandatory checks block publication.
-- Physical-device runtime validation remains separate from structural CI checks.
+The v0.5.7 commit must run through every mandatory job. No build or release success is claimed until the live Actions run finishes and all required jobs pass.
 
-The v0.5.6 workflow run must be inspected before claiming successful builds or publication.
+Mandatory checks include all advertised platform builds, native C++ tests, Python regression tests, dashboard syntax, dependency/security audit, AppStream metadata, APK integrity, DEB/AppImage contents and exact Linux ELF / Windows PE architecture validation.
 
+## Publication gate
 
-The prior v0.5.5 workflow definition was invalid because the release job was placed outside the jobs map. v0.5.6 corrects the job indentation and the AppStream validation shell block. Verify the new Actions run before claiming success.
+A failed, skipped, cancelled or inconclusive mandatory job blocks publication. Release assets are uploaded to a draft first; remote filenames and byte sizes must match local outputs before the draft can be published.
+
+CI package checks do not prove runtime compatibility on every physical Android device or Chromebook. Those tests remain separate. The Android APK is debug-signed unless a production signing process and protected keystore are configured.

@@ -1,7 +1,7 @@
-# System Monitor 0.5.6 — Feature Roadmap
+# System Monitor 0.5.7 — Feature Roadmap
 
 ## Status
-This is the complete requested feature scope, not a claim that every item is implemented in v0.5.6. Existing working features must be preserved. A feature is delivered only after implementation, platform capability checks, automated tests and regression tests pass.
+This is the complete requested feature scope, not a claim that every item is implemented in v0.5.7. Existing working features must be preserved. A feature is delivered only after implementation, platform capability checks, automated tests and regression tests pass.
 
 ## Monitoring and hardware
 - CPU: total/per-core load, frequency and history.
@@ -68,3 +68,29 @@ Targets remain Android, Linux, Windows and ChromeOS. Kotlin handles Android APIs
 - Unit, integration, failure-path, security and regression tests pass.
 - Documentation and versions are synchronized.
 - No feature appears in release notes before its tests pass.
+
+## Extension ecosystem (planned)
+- Extension Manager with install, update, disable, remove and compatibility status.
+- Extension categories: metric collectors, hardware adapters, dashboard widgets, alert rules, report exporters and integrations.
+- A documented Extension SDK with stable public interfaces, examples and automated conformance tests.
+- Extension dependency graph, API-version compatibility checks and conflict detection.
+- Signed extension packages with hashes, publisher identity and revocation support.
+- Permission declarations and explicit user approval; no silent access to files, network or privileged system APIs.
+- Prefer a restricted WebAssembly runtime for third-party extension logic. Native modules remain first-party/platform-specific and require a separate trust path.
+- Offline installation and rollback to the previous compatible extension version.
+- Extension diagnostics, logs, resource limits and crash isolation.
+
+## Build and packaging evolution (planned)
+- Build profiles: debug, release, CI verification and reproducible-release mode.
+- Separate build targets for the core app, native adapters and extension packages.
+- Extension compile/test matrix by API version, OS and architecture.
+- Android APK for direct testing and Android App Bundle (AAB) for a future Play distribution path.
+- Windows EXE retained; evaluate MSI/MSIX installers after install/uninstall and upgrade tests.
+- Linux DEB retained; evaluate RPM and Flatpak only with per-format runtime and sandbox validation.
+- Build cache keyed by toolchain, dependency lockfiles and target architecture.
+- Dependency lockfiles, license inventory, vulnerability audit and SBOM coverage for every ecosystem, not only Python.
+- Reproducible-build comparison, artifact checksums, provenance and optional platform code signing.
+- Installation, upgrade, downgrade/rollback and uninstall smoke tests in clean environments.
+- Publish extension SDK templates and a local command-line build tool only after its interface is specified and tested.
+
+These are design proposals. They are not part of the shipped 0.5.7 binaries unless implementation and validation are explicitly recorded in a later changelog.
