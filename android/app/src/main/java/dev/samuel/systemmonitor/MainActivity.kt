@@ -79,6 +79,7 @@ class MainActivity : Activity() {
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
         addAction("Atualizar painel") { refreshInfo() }
+        addAction("Abrir Game Booster · 15 ferramentas") { startActivity(Intent(this, GameBoosterActivity::class.java)) }
         addAction("Atualizar lista de jogos") { loadGames() }
         addAction("Estatísticas de uso (últimas 24 horas)") { showUsageStats() }
         addAction("Autorizar estatísticas de uso") { openUsageAccessSettings() }

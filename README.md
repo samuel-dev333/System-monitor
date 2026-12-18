@@ -1,4 +1,4 @@
-# System Monitor — v0.4.9
+# System Monitor — v0.5.0
 
 Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
 
@@ -85,3 +85,8 @@ The workflow at `.github/workflows/build.yml` intentionally selects stable relea
 ## Game Booster (Android)
 
 The native Game Booster section detects launchable apps that Android classifies as games (Android 8.0+), lists them alphabetically and opens the selected game. Detection follows the category declared by each installed app, so some games may not appear. The module does not kill background processes, change protected CPU/GPU settings, bypass thermal limits or claim artificial FPS gains. Android and the device firmware retain control of scheduling, graphics and thermal management.
+
+
+## Game Booster module (v0.5.0)
+
+The integrated Android module provides 15 diagnostics: thermal history/status, a user-controlled overlay, FPS availability disclosure, CPU information, GPU capability disclosure, battery diagnostics, RAM history, network traffic/latency check, sensor inventory, report export, developer diagnostics, bounded CPU/storage benchmark, thermal-limit status, session comparison and configurable dashboard. Overlay requires Android special-access authorization. FPS and detailed GPU counters for other apps are not exposed through ordinary public APIs on many devices; unavailable metrics are never fabricated. Benchmarks are short local tests and do not change system settings.

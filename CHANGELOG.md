@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Add an integrated Game Booster diagnostics screen with 15 tools: thermal history, optional overlay, FPS availability, CPU, GPU capability, battery, RAM history, network, sensors, report export, developer diagnostics, bounded benchmarks, thermal limitation status, session comparison and dashboard customization.
+- Use only public Android APIs and clearly disclose metrics that the operating system does not expose to ordinary apps.
+- Synchronize Android versionCode 10 and versionName 0.5.0.
+
+
 ## 0.4.9
 
 - Add thermal-status monitoring on Android 10+ with lifecycle-safe listener registration and a fallback on older versions.
