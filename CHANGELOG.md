@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.7
+
+- Add user-started allowlisted Termux RUN_COMMAND tasks for kernel, accessible storage, battery and Wi-Fi diagnostics.
+- Detect Termux and the separate Termux:API companion independently; limit callback output and store the latest task result locally.
+- Increment Android versionCode to 7 and versionName to 0.4.7.
+
+
 ## 0.4.6
 
 - Align all multiplatform artifact names and release metadata on version 0.4.6.

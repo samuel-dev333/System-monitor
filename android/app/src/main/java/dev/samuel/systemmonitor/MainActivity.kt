@@ -45,7 +45,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.4.6"
+            text = "SYSTEM MONITOR 0.4.7"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -64,6 +64,13 @@ class MainActivity : Activity() {
         addAction("Conectar ao Termux") {
             Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
             refreshInfo()
+        }
+        addAction("Atualizar status Termux") { refreshInfo() }
+        TermuxBridge.availableTasks().forEach { task ->
+            addAction("Termux: " + task.title) {
+                Toast.makeText(this, TermuxBridge.runTask(this, task.id), Toast.LENGTH_LONG).show()
+                refreshInfo()
+            }
         }
         addAction("Solicitar localização") { requestPermissionsCompat(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 100) }
         addAction("Solicitar dispositivos Wi-Fi próximos") { requestNearbyWifi() }
