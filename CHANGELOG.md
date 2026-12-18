@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.15
+
+- Correct the Super-Linter YAML indentation and remove every explicit false validator toggle, keeping validator selection inclusion-only.
+- Preserve Semgrep, Codecov, Anchore Syft/Grype, SARIF reporting and all existing CI checks from v0.5.14.
+- Synchronize Android versionCode 25, versionName 0.5.15 and all active release artifact labels.
+
 ## 0.5.14
 
 - Fix Super-Linter configuration by removing conflicting mixed include/exclude validator settings.

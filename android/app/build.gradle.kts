@@ -10,8 +10,8 @@ android {
         applicationId = "dev.samuel.systemmonitor"
         minSdk = 23
         targetSdk = 36
-        versionCode = 24
-        versionName = "0.5.14"
+        versionCode = 25
+        versionName = "0.5.15"
     }
 
 
