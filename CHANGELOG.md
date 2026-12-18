@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- Add AppStream metadata to Linux DEB and AppImage packages, including the 32-bit x86 AppImage, using the canonical `/usr/share/metainfo/system-monitor.appdata.xml` path.
+- Upgrade `actions/download-artifact` from v6 to v7 so the release job runs on Node.js 24 instead of the forced Node.js 24 compatibility mode from Node.js 20.
+- Synchronize Android versionCode 11 and versionName 0.5.1, and update the displayed app version.
+
+
 ## 0.5.0
 
 - Add an integrated Game Booster diagnostics screen with 15 tools: thermal history, optional overlay, FPS availability, CPU, GPU capability, battery, RAM history, network, sensors, report export, developer diagnostics, bounded benchmarks, thermal limitation status, session comparison and dashboard customization.

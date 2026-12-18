@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>system-monitor</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>System Monitor</name>
+  <summary>Monitor system resources and device performance</summary>
+  <description>
+    <p>System Monitor provides a dashboard for viewing processor, memory, graphics and storage activity on your device.</p>
+    <p>It includes hardware diagnostics, thermal status, network statistics and exportable reports where supported by the operating system.</p>
+  </description>
+  <url type="homepage">https://github.com/samuel-dev333/System-monitor</url>
+  <launchable type="desktop-id">system-monitor.desktop</launchable>
+  <releases>
+    <release version="0.5.1" date="2026-12-18"/>
+  </releases>
+</component>
