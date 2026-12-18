@@ -95,7 +95,9 @@ The Android app will have an **Advanced → Termux** page with installation dete
 
 ### Implementation status
 
-This section documents the architecture only. The bridge, Android intent handling, allowlist, callbacks and UI are not implemented yet. They must be added incrementally and tested on-device before being described as working.
+The first Android integration milestone is now present in Kotlin: a user-started Termux detection/permission check, a fixed `printf` handshake through `com.termux.RUN_COMMAND`, and a result receiver that stores the handshake outcome locally. The Android screen exposes a **Connect to Termux** action and displays the latest bridge state.
+
+This is a one-shot handshake, not yet the requested persistent bidirectional session. Persistent lifecycle management, heartbeat/reconnection, task allowlist, cancellation and on-device verification remain pending. The user must enable `allow-external-apps=true` in Termux and grant `com.termux.permission.RUN_COMMAND` to System Monitor in Android app permissions. No arbitrary shell input is accepted.
 
 ## Build workflow
 
