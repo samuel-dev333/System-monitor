@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.5
+
+- Fix Linux ARM64 AppImage metadata validation by adding the AppStream developer identifier.
+- Tighten compatibility checks to verify exact Linux ELF and Windows PE architectures.
+- Add release manifest generation, SHA-256 checksums, validation report and CycloneDX SBOM for Python dependencies.
+- Add GitHub build-provenance attestations and draft-first publication with remote asset verification.
+- Add release-engineering documentation and the complete, explicitly non-shipped feature roadmap.
+- Synchronize Android versionCode 15, versionName 0.5.5 and visible application version labels.
+
 ## 0.5.1
 
 - Add AppStream metadata to Linux DEB and AppImage packages, including the 32-bit x86 AppImage, using the canonical `/usr/share/metainfo/system-monitor.appdata.xml` path.

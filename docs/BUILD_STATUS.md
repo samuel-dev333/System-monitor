@@ -17,3 +17,16 @@
 ## Validation
 
 The Build workflow configuration is committed, but the actual builds must be checked in the GitHub Actions run for the new commit. No build success is claimed until the jobs finish successfully.
+
+
+## Release Engineering v0.5.5
+
+- All build and validation jobs remain mandatory dependencies of the release job.
+- Linux ELF and Windows PE checks validate exact target machine types.
+- AppStream metadata includes the developer identifier required by current validation.
+- Release generation produces SHA-256 checksums, a JSON manifest, a validation report and a Python dependency SBOM.
+- GitHub build provenance is attested; assets are uploaded to a draft release and checked by remote filename and byte size before publication.
+- Failed, skipped or inconclusive mandatory checks block publication.
+- Physical-device runtime validation remains separate from structural CI checks.
+
+The v0.5.5 workflow run must be inspected before claiming successful builds or publication.

@@ -47,7 +47,7 @@ class MonitorHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8765), MonitorHandler)
-    print("System Monitor v0.4.3 — http://127.0.0.1:8765")
+    print("System Monitor v0.5.5 — http://127.0.0.1:8765")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

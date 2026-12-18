@@ -1,4 +1,4 @@
-# System Monitor — v0.5.4
+# System Monitor — v0.5.5
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
@@ -76,11 +76,19 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release validation gates (v0.5.4)
+## Release Engineering and publication gates (v0.5.5)
 
-A release is published only after all build, regression, compatibility and independent quality/security audit jobs finish successfully. Compatibility checks inspect the APK archive and manifest, Windows PE architecture, Linux DEB metadata and ELF binaries, and AppImage executable formats for each advertised architecture. The quality audit checks Python syntax and duplicate definitions, JavaScript and shell syntax, XML metadata, dependency consistency, known Python dependency vulnerabilities, and the regression test suite.
+A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
-Any failed, skipped or inconclusive required job blocks publication. CI package inspection is not equivalent to installing and running the application on every physical device; real-device checks remain necessary, especially for Android and ChromeOS.
+Mandatory gates include all platform builds, native C++ tests, Python/JavaScript/Shell/XML checks, regression tests, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Any failed, skipped, cancelled or inconclusive required job blocks publication.
+
+Release assets include platform packages, SHA256SUMS, a JSON release manifest, a validation report and a CycloneDX SBOM for Python requirements. GitHub build-provenance attestations are generated for uploaded assets. The SBOM currently covers Python dependencies, not every operating-system or Android SDK component.
+
+Checksums detect file changes when the checksum source is trusted. GitHub provenance is not the same as Android production signing or Windows Authenticode signing. The Android workflow currently produces a debug APK unless a separately configured production-signing process is added.
+
+CI package checks do not prove runtime compatibility on every physical device. Android and ChromeOS hardware tests remain necessary.
+
+See docs/RELEASE_ENGINEERING.md and docs/ROADMAP-0.5.5.md. Roadmap items are not represented as shipped until implemented and tested.
 
 ## Build workflow
 
