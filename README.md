@@ -1,4 +1,4 @@
-# System Monitor — v0.5.2
+# System Monitor — v0.5.3
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
@@ -75,6 +75,12 @@ Battery and Wi-Fi tasks require both the separate Termux:API companion app and t
 Each task runs only after the user presses its visible button. Executable paths and arguments are passed separately; arbitrary shell input is not accepted. Callback output is limited to 1,200 characters and the latest result is stored locally.
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
+
+## Release validation gates (v0.5.3)
+
+A release is published only after all build, regression, compatibility and independent quality/security audit jobs finish successfully. Compatibility checks inspect the APK archive and manifest, Windows PE architecture, Linux DEB metadata and ELF binaries, and AppImage executable formats for each advertised architecture. The quality audit checks Python syntax and duplicate definitions, JavaScript and shell syntax, XML metadata, dependency consistency, known Python dependency vulnerabilities, and the regression test suite.
+
+Any failed, skipped or inconclusive required job blocks publication. CI package inspection is not equivalent to installing and running the application on every physical device; real-device checks remain necessary, especially for Android and ChromeOS.
 
 ## Build workflow
 
