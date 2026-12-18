@@ -1,4 +1,4 @@
-# System Monitor — v0.5.13
+# System Monitor — v0.5.14
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
@@ -76,13 +76,13 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.5.13)
+## Release Engineering and publication gates (v0.5.14)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
-Mandatory gates include all platform builds, native C++ tests, Python/JavaScript/Shell/XML checks, regression tests, Super-Linter workflow/YAML validation, TruffleHog, OSV-Scanner, zizmor, CodeQL, conditional Prowler IaC scanning, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Any failed, skipped, cancelled or inconclusive required job blocks publication.
+Mandatory gates include all platform builds, native C++ tests, Python/JavaScript/Shell/XML checks, regression tests, Super-Linter workflow/YAML validation, Semgrep security-pattern analysis, TruffleHog, OSV-Scanner, Anchore Syft/Grype SBOM and vulnerability checks, zizmor, CodeQL, conditional Prowler IaC scanning, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Python branch coverage is generated from unit tests and uploaded to Codecov through OIDC on eligible non-fork runs. Any failed, skipped, cancelled or inconclusive required job blocks publication.
 
-Release assets include platform packages, SHA256SUMS, a JSON release manifest, a validation report and a CycloneDX SBOM for Python requirements. GitHub build-provenance attestations are generated for uploaded assets. The SBOM currently covers Python dependencies, not every operating-system or Android SDK component.
+Release assets include platform packages, SHA256SUMS, a JSON release manifest, a validation report and a CycloneDX SBOM for Python requirements. Anchore also publishes a separate CycloneDX source-tree SBOM as a workflow artifact; it is not a complete inventory of hosted runners, SDKs or platform runtimes. GitHub build-provenance attestations are generated for uploaded assets. The SBOM currently covers Python dependencies, not every operating-system or Android SDK component.
 
 Checksums detect file changes when the checksum source is trusted. GitHub provenance is not the same as Android production signing or Windows Authenticode signing. The Android workflow currently produces a debug APK unless a separately configured production-signing process is added.
 

@@ -4,7 +4,7 @@ The repository uses stable, non-preview GitHub Actions pinned to immutable commi
 
 | Tool | Role | Execution policy |
 |---|---|---|
-| Super-Linter v9.0.0 | Workflow and YAML linting | Checks GitHub workflow syntax and repository YAML; language-specific build/test and CodeQL jobs cover application code. |
+| Super-Linter v9.0.0 | Workflow and YAML linting | Checks GitHub workflow syntax and repository YAML with inclusion-only validator settings. |
 | TruffleHog OSS v3.100.2 | Detect verified exposed credentials | Scans commit changes; verified findings block the gate. |
 | OSV-Scanner v2.8.0 | Dependency vulnerability detection | Scans manifests recursively; failed scans or actionable vulnerabilities block the gate. |
 | zizmor action v0.9.2 | Static analysis of GitHub Actions workflows | High-severity findings block the gate; annotations are emitted in the run. |
@@ -12,6 +12,10 @@ The repository uses stable, non-preview GitHub Actions pinned to immutable commi
 | OpenSSF Scorecard v2.6.0 | Repository supply-chain posture | Runs in the isolated `.github/workflows/scorecard.yml` workflow on main pushes and weekly schedule. |
 | Dependency Review v5.0.1 | Review dependency changes | Runs on pull requests and blocks newly introduced high/critical vulnerabilities. |
 | Prowler v5.55.0 | Infrastructure-as-code security scanning | Runs only when supported IaC files exist in designated infrastructure directories. |
+| Semgrep CLI v1.190.0 | Security-pattern static analysis | Runs the official pinned container with security-audit and OWASP Top 10 rules; uploads SARIF to GitHub code scanning. |
+| Codecov Action v7.1.1 | Python test coverage reporting | Generates branch coverage from Python unit tests and uploads via GitHub OIDC; fork PR uploads are skipped and upload errors are non-blocking. |
+| Anchore SBOM Action v0.24.4 (Syft) | Source dependency inventory | Generates a CycloneDX JSON SBOM for the repository source tree and stores it as a workflow artifact. |
+| Anchore Scan Action v7.4.2 (Grype) | SBOM vulnerability analysis | Scans the Syft SBOM; high/critical findings fail the security gate and SARIF is uploaded to GitHub code scanning. |
 | Dependabot | Dependency update proposals | Weekly for GitHub Actions, pip, Gradle and NuGet, with a seven-day cooldown. |
 
 ## Trust and permissions
@@ -22,7 +26,7 @@ The repository uses stable, non-preview GitHub Actions pinned to immutable commi
 - CodeQL, dependency review and the build pipeline receive separate, least-privilege permission scopes.
 - Prowler uses the IaC provider only. It receives no cloud-account credentials and does not push findings to an external Prowler Cloud account.
 - Dependabot and Dependency Review do not automatically merge or install proposed dependencies.
-- Findings from secret, dependency, workflow and code scans in the build pipeline are release gates. Scorecard runs independently as a repository-posture assessment. Prowler may be skipped only when IaC detection succeeds and no supported IaC files exist.
+- Findings from secret, dependency, workflow, Semgrep and Anchore scans in the build pipeline are release gates. Codecov is a best-effort coverage publisher until the repository is authorized in Codecov. Scorecard runs independently as a repository-posture assessment. Prowler may be skipped only when IaC detection succeeds and no supported IaC files exist.
 
 ## Maintenance
 

@@ -1,26 +1,21 @@
-# Build status — v0.5.13
+# Build status — v0.5.14
 
-## Previous run diagnosis
+## v0.5.13 run diagnosis
 
-The v0.5.8 run (50406507386) completed Android, Windows, Linux, C++ and independent compatibility builds. Publication was blocked by the Marketplace quality/security job and CodeQL Java/Kotlin job.
+The v0.5.13 build run (50409235170) completed all Android, Linux and Windows builds, native C++ tests, Python/dashboard validation, ChromeOS compatibility checks, independent compatibility validation, the independent quality audit and all five CodeQL language analyses successfully. OpenSSF Scorecard also completed successfully in its isolated workflow (50409235184).
 
-- **CodeQL Java/Kotlin:** launcher mipmaps were not generated in that CodeQL job before Gradle resource linking.
-- **OpenSSF Scorecard:** publication was rejected because another job in the same workflow also requested `id-token: write`.
-- **Super-Linter:** the broad default validator set produced unrelated formatting failures; actionlint did not recognize the Ubuntu 26.04 runner label; zizmor flagged missing Dependabot cooldown and an OSV pin mismatch.
-- **v0.5.10:** GitHub rejected the workflow before job scheduling because the Super-Linter filter YAML value lacked its closing quote.
-- **v0.5.12:** the complete repository tree was restored. This v0.5.13 workflow is rebuilt from the canonical single-copy pipeline to remove duplicate job sections.
+The Marketplace quality/security job failed before running TruffleHog, OSV-Scanner or zizmor. Super-Linter v9.0.0 rejected the configuration because it mixed explicit validator inclusion (`VALIDATE_GITHUB_ACTIONS=true`, `VALIDATE_YAML=true`) with an explicit exclusion (`VALIDATE_GITHUB_ACTIONS_ZIZMOR=false`). This was a configuration error, not an application-code finding.
 
-## Corrections
+## v0.5.14 corrections
 
-- Generate Android launcher resources before the CodeQL Kotlin Gradle build.
-- Run Scorecard only in its isolated workflow with OIDC permission.
-- Add Dependency Review for pull requests.
-- Scope Super-Linter to workflow/YAML validation and configure actionlint's Ubuntu 26.04 runner label.
-- Keep zizmor as a dedicated workflow-security scan, add Dependabot cooldowns and pin OSV-Scanner to the exact v2.8.0 commit.
-- Add the MIT license and vulnerability disclosure policy.
-- Preserve the complete project tree and all existing application, platform, native, script, test and documentation files.
-- Increment Android versionCode to 23 and synchronize v0.5.13 labels.
+- Remove the conflicting Super-Linter exclusion setting; keep workflow/YAML validators in inclusion-only mode and retain the dedicated zizmor action.
+- Add Semgrep CLI 1.190.0 with security-audit and OWASP Top 10 rules, SARIF upload, and a high-confidence error threshold.
+- Generate Python branch coverage and upload it through Codecov Action 7.1.1 using OIDC; uploads are skipped for fork pull requests and external upload errors do not block CI.
+- Generate a CycloneDX source SBOM with Anchore Syft and scan it with Grype; high/critical vulnerability findings block release publication.
+- Upload Semgrep and Grype SARIF reports to GitHub code scanning.
+- Keep all existing builds, tests, CodeQL, Scorecard, TruffleHog, OSV-Scanner, zizmor, Dependency Review and conditional Prowler checks.
+- Synchronize Android versionCode 24, versionName 0.5.14 and every active release label.
 
 ## Verification policy
 
-These source changes are not evidence of a successful build. The v0.5.13 GitHub Actions run must start and finish before any build, scan or release success is claimed. Prowler may be skipped only when IaC detection succeeds and finds no supported IaC files. Physical-device testing remains separate from CI validation.
+These changes are committed configuration, not proof that v0.5.14 passed. The new GitHub Actions run must finish before any success or release publication is claimed. Codecov upload is best-effort and requires the repository to be enabled in Codecov. Physical-device Android and Chromebook testing remains separate from CI validation.

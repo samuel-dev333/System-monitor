@@ -77,18 +77,18 @@ Reject path traversal, duplicate manifest keys, undeclared executable files, inc
 
 ## Status
 
-Design proposal only. No extension loader, extension manager, SDK, CLI or additional package format is claimed to exist in v0.5.13. Each feature must be implemented, tested and documented before being advertised.
+Design proposal only. No in-app extension loader, extension manager, SDK, CLI or additional package format is claimed to exist in v0.5.14. Each feature must be implemented, tested and documented before being advertised.
 
 
 ## GitHub Marketplace integrations
 
 The CI extension set is separate from the in-app `.smext` plugin system described above. Installed workflow integrations include Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL, OpenSSF Scorecard, Prowler, Dependabot and Dependency Review.
 
-Potential next additions, subject to a separate decision and compatibility review:
+Integrated in v0.5.14:
 
-- **Semgrep** — a second static-analysis engine for security patterns that may complement CodeQL. Add only with a non-overlapping ruleset to avoid duplicate findings.
-- **Codecov** — publish test coverage trends after stable coverage reports exist for Python, Kotlin and C++.
-- **Anchore Syft/Grype** — generate and scan SBOMs for release artifacts and container images if the project begins shipping containers; avoid scanning unrelated artifacts with unsuitable defaults.
-- **Dedicated actionlint action** — consider only if the Super-Linter actionlint integration becomes insufficient; avoid duplicate workflow linters.
+- **Semgrep CLI 1.190.0** runs the security-audit and OWASP Top 10 rule packs from its official container; SARIF is sent to GitHub code scanning.
+- **Codecov Action 7.1.1** receives Python branch-coverage XML through GitHub OIDC. Upload errors are non-blocking, and fork pull requests skip the upload step.
+- **Anchore SBOM Action 0.24.4 / Syft** generates a CycloneDX JSON SBOM of the source repository and retains it as a workflow artifact.
+- **Anchore Scan Action 7.4.2 / Grype** scans that SBOM; high/critical findings fail the security gate and SARIF is sent to GitHub code scanning.
 
-These are candidates, not installed features. Add one integration at a time and require stable releases, immutable SHA pins, least-privilege permissions and a demonstrated CI benefit.
+All third-party Actions are pinned to immutable commit SHAs. The Semgrep container is pinned to stable 1.190.0. Codecov currently reports Python unit-test coverage only; Kotlin and C++ coverage are not claimed. The Syft SBOM describes the source tree and discoverable dependencies, not a complete inventory of hosted runners, SDKs or platform runtimes.

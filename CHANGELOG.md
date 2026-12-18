@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.14
+
+- Fix Super-Linter configuration by removing conflicting mixed include/exclude validator settings.
+- Add Semgrep 1.190.0 security-pattern analysis with SARIF upload to GitHub code scanning.
+- Add Codecov v7.1.1 OIDC coverage uploads for Python unit tests; fork pull requests do not request upload credentials.
+- Add Anchore Syft v0.24.4 CycloneDX source SBOM generation and Grype v7.4.2 vulnerability scanning; high/critical findings block release and SARIF is uploaded.
+- Synchronize Android versionCode 24, versionName 0.5.14 and all release labels.
+
 ## 0.5.13
 
 - Rebuild the main workflow from the canonical single-job layout, removing duplicate Scorecard, Prowler and release sections.

@@ -1,4 +1,4 @@
-name: System Monitor v0.5.13 builds (Android, Linux, Windows, ChromeOS)
+name: System Monitor v0.5.14 builds (Android, Linux, Windows, ChromeOS)
 
 on:
   push:
@@ -17,6 +17,9 @@ jobs:
   validate:
     name: Validate Python and dashboard
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,7 +38,21 @@ jobs:
       - run: node --check app.js
       - run: sh -n scripts/system-report.sh
       - run: sh scripts/system-report.sh
-      - run: python -m unittest discover -s tests -v
+      - name: Install coverage reporter
+        run: python -m pip install coverage
+      - name: Run tests with branch coverage
+        run: |
+          coverage run --branch -m unittest discover -s tests -v
+          coverage xml -o coverage.xml
+          test -s coverage.xml
+      - name: Upload Python coverage to Codecov
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: ./coverage.xml
+          use_oidc: true
+          fail_ci_if_error: false
+          verbose: true
 
   native-cpp:
     name: Build and test native C++17 library
@@ -91,13 +108,13 @@ jobs:
           APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
           mkdir -p artifacts/android
-          cp "$APK" artifacts/android/System-monitor-v0.5.13.apk
-          unzip -l artifacts/android/System-monitor-v0.5.13.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
+          cp "$APK" artifacts/android/System-monitor-v0.5.14.apk
+          unzip -l artifacts/android/System-monitor-v0.5.14.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
       - name: Upload Android universal APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v0.5.13-android-universal
-          path: artifacts/android/System-monitor-v0.5.13.apk
+          name: System-monitor-v0.5.14-android-universal
+          path: artifacts/android/System-monitor-v0.5.14.apk
           if-no-files-found: error
 
   windows:
@@ -129,19 +146,19 @@ jobs:
           magick assets/icon-square-256.png -define icon:auto-resize=256,128,64,48,32,24,16 assets/system-monitor.ico
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
-        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.5.13 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.5.14 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
       - name: Rename Windows executable for release
         shell: pwsh
         run: |
-          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.13.exe"
-          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.13-${{ matrix.arch }}.exe"
+          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.14.exe"
+          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.14-${{ matrix.arch }}.exe"
           if (!(Test-Path $source)) { throw "Missing Windows executable: $source" }
           Move-Item $source $target
       - name: Upload Windows executable
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v0.5.13-windows-${{ matrix.arch }}
-          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.13-${{ matrix.arch }}.exe
+          name: System-monitor-v0.5.14-windows-${{ matrix.arch }}
+          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.5.14-${{ matrix.arch }}.exe
           if-no-files-found: error
 
   linux:
@@ -176,17 +193,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Build native Linux executable
-        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.5.13 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
+        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.5.14 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
       - name: Build Debian package
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           PKG="$PWD/pkgroot"
-          install -D -m 0755 dist/System-monitor-v0.5.13 "$PKG/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v0.5.14 "$PKG/usr/bin/System-monitor"
           install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
           Package: system-monitor
-          Version: 0.5.13
+          Version: 0.5.14
           Section: utils
           Priority: optional
           Architecture: ${{ matrix.deb_arch }}
@@ -207,15 +224,15 @@ jobs:
           Categories=System;Monitor;
           EOF
           install -D -m 0644 assets/com.samueldev333.SystemMonitor.metainfo.xml "$PKG/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
-          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.5.13-${{ matrix.deb_arch }}.deb"
-          dpkg-deb --info "artifacts/System-monitor-v0.5.13-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.5.14-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --info "artifacts/System-monitor-v0.5.14-${{ matrix.deb_arch }}.deb"
       - name: Build AppImage
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           APPDIR="$PWD/AppDir"
-          install -D -m 0755 dist/System-monitor-v0.5.13 "$APPDIR/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v0.5.14 "$APPDIR/usr/bin/System-monitor"
           install -d "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
           cat > "$APPDIR/com.samueldev333.SystemMonitor.desktop" <<'EOF'
           [Desktop Entry]
@@ -241,15 +258,15 @@ jobs:
           chmod +x appimagetool
           ./appimagetool --appimage-extract
           test -x squashfs-root/AppRun
-          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.5.13-${{ matrix.arch }}.AppImage"
-          file "artifacts/System-monitor-v0.5.13-${{ matrix.arch }}.AppImage"
+          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.5.14-${{ matrix.arch }}.AppImage"
+          file "artifacts/System-monitor-v0.5.14-${{ matrix.arch }}.AppImage"
       - name: Upload Linux packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v0.5.13-linux-${{ matrix.arch }}
+          name: System-monitor-v0.5.14-linux-${{ matrix.arch }}
           path: |
-            artifacts/System-monitor-v0.5.13-${{ matrix.deb_arch }}.deb
-            artifacts/System-monitor-v0.5.13-${{ matrix.arch }}.AppImage
+            artifacts/System-monitor-v0.5.14-${{ matrix.deb_arch }}.deb
+            artifacts/System-monitor-v0.5.14-${{ matrix.arch }}.AppImage
           if-no-files-found: error
 
   linux-x86-32:
@@ -284,32 +301,32 @@ jobs:
             /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
             cd /src
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v0.5.13 \
+              --name System-monitor-v0.5.14 \
               --add-data "index.html:." --add-data "style.css:." \
               --add-data "app.js:." main.py
             PKG=/tmp/system-monitor-pkg
-            install -D -m 0755 dist/System-monitor-v0.5.13 "$PKG/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v0.5.14 "$PKG/usr/bin/System-monitor"
             install -d "$PKG/DEBIAN"
-            printf '%s\n' 'Package: system-monitor' 'Version: 0.5.13' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
+            printf '%s\n' 'Package: system-monitor' 'Version: 0.5.14' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
             install -d /src/artifacts
             install -d "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/256x256/apps"
             install -m 0644 /src/system-monitor.png "$PKG/usr/share/icons/hicolor/256x256/apps/system-monitor.png"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor system resources' 'Exec=/usr/bin/System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$PKG/usr/share/applications/com.samueldev333.SystemMonitor.desktop"
             install -D -m 0644 /src/assets/com.samueldev333.SystemMonitor.metainfo.xml "$PKG/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
-            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.5.13-i386.deb
-            dpkg-deb --info /src/artifacts/System-monitor-v0.5.13-i386.deb
+            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.5.14-i386.deb
+            dpkg-deb --info /src/artifacts/System-monitor-v0.5.14-i386.deb
           CHROOT_SCRIPT
           sudo chroot "$ROOTFS" /bin/bash /build-i386.sh
           sudo rm "$ROOTFS/build-i386.sh"
           mkdir -p artifacts
-          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.5.13-i386.deb" artifacts/
-          file artifacts/System-monitor-v0.5.13-i386.deb
-          test -s artifacts/System-monitor-v0.5.13-i386.deb
+          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.5.14-i386.deb" artifacts/
+          file artifacts/System-monitor-v0.5.14-i386.deb
+          test -s artifacts/System-monitor-v0.5.14-i386.deb
       - name: Upload Linux x86 32-bit DEB
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v0.5.13-linux-x86
-          path: artifacts/System-monitor-v0.5.13-i386.deb
+          name: System-monitor-v0.5.14-linux-x86
+          path: artifacts/System-monitor-v0.5.14-i386.deb
           if-no-files-found: error
 
   linux-x86-32-appimage:
@@ -352,11 +369,11 @@ jobs:
             cd /src
             mkdir -p /src/artifacts
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v0.5.13 \
+              --name System-monitor-v0.5.14 \
               --add-data "index.html:." --add-data "style.css:." \
               --add-data "app.js:." main.py
             APPDIR=/src/AppDir
-            install -D -m 0755 dist/System-monitor-v0.5.13 "$APPDIR/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v0.5.14 "$APPDIR/usr/bin/System-monitor"
             mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/com.samueldev333.SystemMonitor.desktop"
             cp "$APPDIR/com.samueldev333.SystemMonitor.desktop" "$APPDIR/usr/share/applications/com.samueldev333.SystemMonitor.desktop"
@@ -382,15 +399,15 @@ jobs:
           APPIMAGETOOL="$RUNNER_TEMP/squashfs-root/AppRun"
           test -x "$APPIMAGETOOL"
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
-          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.13-i686.AppImage"
-          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.13-i686.AppImage"
-          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.13-i686.AppImage"
-          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.13-i686.AppImage"
+          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.14-i686.AppImage"
+          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.14-i686.AppImage"
+          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.14-i686.AppImage"
+          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.5.14-i686.AppImage"
       - name: Upload Linux x86 32-bit AppImage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v0.5.13-linux-x86-appimage
-          path: artifacts/System-monitor-v0.5.13-i686.AppImage
+          name: System-monitor-v0.5.14-linux-x86-appimage
+          path: artifacts/System-monitor-v0.5.14-i686.AppImage
           if-no-files-found: error
 
   chromeos-compatibility:
@@ -404,17 +421,17 @@ jobs:
       - name: Download Android APK
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v0.5.13-android-universal
+          name: System-monitor-v0.5.14-android-universal
           path: chromeos/android
       - name: Download Linux x86_64 packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v0.5.13-linux-x86_64
+          name: System-monitor-v0.5.14-linux-x86_64
           path: chromeos/linux-x86_64
       - name: Download Linux ARM64 packages
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v0.5.13-linux-arm64
+          name: System-monitor-v0.5.14-linux-arm64
           path: chromeos/linux-arm64
       - name: Validate ChromeOS Android and Linux compatibility inputs
         shell: bash
@@ -422,15 +439,15 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y dpkg-dev file unzip
-          APK="chromeos/android/System-monitor-v0.5.13.apk"
+          APK="chromeos/android/System-monitor-v0.5.14.apk"
           test -s "$APK"
           unzip -t "$APK" >/dev/null
           grep -Fq 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
           grep -Fq 'android:name="android.hardware.touchscreen" android:required="false"' android/app/src/main/AndroidManifest.xml
-          test "$(dpkg-deb -f chromeos/linux-x86_64/System-monitor-v0.5.13-amd64.deb Architecture)" = "amd64"
-          test "$(dpkg-deb -f chromeos/linux-arm64/System-monitor-v0.5.13-arm64.deb Architecture)" = "arm64"
-          file chromeos/linux-x86_64/System-monitor-v0.5.13-x86_64.AppImage
-          file chromeos/linux-arm64/System-monitor-v0.5.13-arm64.AppImage
+          test "$(dpkg-deb -f chromeos/linux-x86_64/System-monitor-v0.5.14-amd64.deb Architecture)" = "amd64"
+          test "$(dpkg-deb -f chromeos/linux-arm64/System-monitor-v0.5.14-arm64.deb Architecture)" = "arm64"
+          file chromeos/linux-x86_64/System-monitor-v0.5.14-x86_64.AppImage
+          file chromeos/linux-arm64/System-monitor-v0.5.14-arm64.AppImage
           echo "ChromeOS compatibility package checks passed. Android APK and Crostini-compatible Linux packages are present."
 
 
@@ -509,7 +526,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: System-monitor-v0.5.13-*
+          pattern: System-monitor-v0.5.14-*
           path: compatibility-artifacts
           merge-multiple: true
       - name: Install binary inspection tools
@@ -522,21 +539,21 @@ jobs:
           set -euo pipefail
           A=compatibility-artifacts
           expected=(
-            System-monitor-v0.5.13.apk
-            System-monitor-v0.5.13-x64.exe
-            System-monitor-v0.5.13-x86.exe
-            System-monitor-v0.5.13-arm64.exe
-            System-monitor-v0.5.13-amd64.deb
-            System-monitor-v0.5.13-x86_64.AppImage
-            System-monitor-v0.5.13-arm64.deb
-            System-monitor-v0.5.13-arm64.AppImage
-            System-monitor-v0.5.13-i386.deb
-            System-monitor-v0.5.13-i686.AppImage
+            System-monitor-v0.5.14.apk
+            System-monitor-v0.5.14-x64.exe
+            System-monitor-v0.5.14-x86.exe
+            System-monitor-v0.5.14-arm64.exe
+            System-monitor-v0.5.14-amd64.deb
+            System-monitor-v0.5.14-x86_64.AppImage
+            System-monitor-v0.5.14-arm64.deb
+            System-monitor-v0.5.14-arm64.AppImage
+            System-monitor-v0.5.14-i386.deb
+            System-monitor-v0.5.14-i686.AppImage
           )
           test "$(find "$A" -maxdepth 1 -type f | wc -l)" -eq "${#expected[@]}"
           for f in "${expected[@]}"; do test -s "$A/$f"; done
 
-          APK="$A/System-monitor-v0.5.13.apk"
+          APK="$A/System-monitor-v0.5.14.apk"
           unzip -t "$APK" >/dev/null
           unzip -Z1 "$APK" | grep -qx 'AndroidManifest.xml'
 
@@ -561,23 +578,23 @@ jobs:
             assert_elf_machine "$tmp/root/usr/bin/System-monitor" "$arch"
             rm -rf "$tmp"
           }
-          check_deb "$A/System-monitor-v0.5.13-amd64.deb" amd64
-          check_deb "$A/System-monitor-v0.5.13-arm64.deb" arm64
-          check_deb "$A/System-monitor-v0.5.13-i386.deb" i386
+          check_deb "$A/System-monitor-v0.5.14-amd64.deb" amd64
+          check_deb "$A/System-monitor-v0.5.14-arm64.deb" arm64
+          check_deb "$A/System-monitor-v0.5.14-i386.deb" i386
           check_appimage() {
             local f="$1" arch="$2"
             file "$f" | grep -q 'ELF'
             assert_elf_machine "$f" "$arch"
           }
-          check_appimage "$A/System-monitor-v0.5.13-x86_64.AppImage" amd64
-          check_appimage "$A/System-monitor-v0.5.13-arm64.AppImage" arm64
-          check_appimage "$A/System-monitor-v0.5.13-i686.AppImage" i386
+          check_appimage "$A/System-monitor-v0.5.14-x86_64.AppImage" amd64
+          check_appimage "$A/System-monitor-v0.5.14-arm64.AppImage" arm64
+          check_appimage "$A/System-monitor-v0.5.14-i686.AppImage" i386
           check_pe() {
             python3 scripts/verify_pe.py "$1" "$2"
           }
-          check_pe "$A/System-monitor-v0.5.13-x64.exe" x64
-          check_pe "$A/System-monitor-v0.5.13-x86.exe" x86
-          check_pe "$A/System-monitor-v0.5.13-arm64.exe" arm64
+          check_pe "$A/System-monitor-v0.5.14-x64.exe" x64
+          check_pe "$A/System-monitor-v0.5.14-x86.exe" x86
+          check_pe "$A/System-monitor-v0.5.14-arm64.exe" arm64
           echo "Compatibility validation passed for APK, exact Windows PE architectures and exact Linux ELF architectures."
 
 
@@ -591,6 +608,7 @@ jobs:
       checks: read
       pull-requests: read
       statuses: write
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -600,6 +618,42 @@ jobs:
         run: |
           sudo mkdir -p /action/lib/.automation
           sudo cp .github/linters/actionlint.yaml /action/lib/.automation/actionlint.yaml
+      - name: Semgrep security pattern analysis
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/src" -w /src returntocorp/semgrep:1.190.0 \
+            semgrep scan --config p/security-audit --config p/owasp-top-ten \
+            --severity ERROR --error --sarif --output semgrep.sarif
+      - name: Upload Semgrep SARIF to GitHub code scanning
+        if: ${{ always() && hashFiles('semgrep.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: semgrep.sarif
+      - name: Generate CycloneDX SBOM with Anchore Syft
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: anchore-sbom.cdx.json
+          artifact-name: System-monitor-v0.5.14-source-sbom
+          upload-artifact: true
+          upload-release-assets: false
+      - name: Scan CycloneDX SBOM with Anchore Grype
+        id: grype
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        with:
+          sbom: anchore-sbom.cdx.json
+          fail-build: true
+          severity-cutoff: high
+          output-format: sarif
+          output-file: grype.sarif
+          cache-db: true
+      - name: Upload Grype SARIF to GitHub code scanning
+        if: ${{ always() && hashFiles('grype.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: grype.sarif
       - name: Super-Linter workflow and YAML validation
         uses: super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
@@ -608,8 +662,7 @@ jobs:
           VALIDATE_ALL_CODEBASE: true
           FILTER_REGEX_INCLUDE: '^[.]github/.*[.]ya?ml$'
           VALIDATE_GITHUB_ACTIONS: true
-          VALIDATE_GITHUB_ACTIONS_ZIZMOR: false
-          VALIDATE_YAML: true
+              VALIDATE_YAML: true
           VALIDATE_YAML_PRETTIER: false
           LINTER_RULES_PATH: .github/linters
           LOG_LEVEL: NOTICE
@@ -785,7 +838,7 @@ jobs:
       - name: Download all platform build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: System-monitor-v0.5.13-*
+          pattern: System-monitor-v0.5.14-*
           path: release-assets
           merge-multiple: true
       - name: Generate Python dependency SBOM
@@ -795,7 +848,7 @@ jobs:
           test -s "$RUNNER_TEMP/SBOM-python.cdx.json"
       - name: Prepare release metadata
         run: |
-          python scripts/prepare_release.py --version 0.5.13 --commit "$GITHUB_SHA" --artifacts-dir release-assets --sbom "$RUNNER_TEMP/SBOM-python.cdx.json" --changelog CHANGELOG.md --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
+          python scripts/prepare_release.py --version 0.5.14 --commit "$GITHUB_SHA" --artifacts-dir release-assets --sbom "$RUNNER_TEMP/SBOM-python.cdx.json" --changelog CHANGELOG.md --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
           (cd release-assets && sha256sum -c SHA256SUMS)
       - name: Attest release build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -806,16 +859,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v0.5.13"
+          TAG="v0.5.14"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             IS_DRAFT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
             if [ "$IS_DRAFT" != "true" ]; then
               echo "Refusing to overwrite an already-published release: $TAG" >&2
               exit 1
             fi
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.5.13" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.5.14" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "System Monitor v0.5.13" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "System Monitor v0.5.14" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
           fi
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" release-assets/* --clobber
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/remote-release.json"
