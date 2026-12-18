@@ -3,6 +3,8 @@ package dev.samuel.systemmonitor
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.AppOpsManager
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,6 +12,10 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.BatteryManager
+import android.os.StatFs
+import android.net.TrafficStats
+import android.content.IntentFilter
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.Vibrator
@@ -30,8 +36,11 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var details: TextView
     private lateinit var actions: LinearLayout
+    private lateinit var gameActions: LinearLayout
     private var wakeLock: PowerManager.WakeLock? = null
     private var installReferrerText = "Consultando…"
+    private var thermalStatusText = "Não disponível neste Android"
+    private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,7 +50,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.4.4"
+            text = "SYSTEM MONITOR 0.4.9"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -53,13 +62,37 @@ class MainActivity : Activity() {
         root.addView(details)
         actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(actions)
+        root.addView(TextView(this).apply {
+            text = "GAME BOOSTER"
+            textSize = 20f
+            setTextColor(Color.rgb(120, 190, 255))
+            setPadding(0, 24, 0, 8)
+        })
+        root.addView(TextView(this).apply {
+            text = "Atalhos para jogos instalados e monitoramento básico. O Android controla CPU/GPU e temperatura; este módulo não promete aumento artificial de FPS."
+            textSize = 13f
+            setTextColor(Color.rgb(170, 185, 205))
+        })
+        gameActions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(gameActions)
         setContentView(ScrollView(this).apply { addView(root) })
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
         addAction("Atualizar painel") { refreshInfo() }
+        addAction("Abrir Game Booster · 15 ferramentas") { startActivity(Intent(this, GameBoosterActivity::class.java)) }
+        addAction("Atualizar lista de jogos") { loadGames() }
+        addAction("Estatísticas de uso (últimas 24 horas)") { showUsageStats() }
+        addAction("Autorizar estatísticas de uso") { openUsageAccessSettings() }
         addAction("Conectar ao Termux") {
             Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
             refreshInfo()
+        }
+        addAction("Atualizar status Termux") { refreshInfo() }
+        TermuxBridge.availableTasks().forEach { task ->
+            addAction("Termux: " + task.title) {
+                Toast.makeText(this, TermuxBridge.runTask(this, task.id), Toast.LENGTH_LONG).show()
+                refreshInfo()
+            }
         }
         addAction("Solicitar localização") { requestPermissionsCompat(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 100) }
         addAction("Solicitar dispositivos Wi-Fi próximos") { requestNearbyWifi() }
@@ -73,8 +106,116 @@ class MainActivity : Activity() {
             stopService(Intent(this, MonitorForegroundService::class.java))
             refreshInfo()
         }
+        loadGames()
+        registerThermalListener()
         refreshInfo()
         readInstallReferrer()
+    }
+
+
+    private fun registerThermalListener() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val manager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            thermalListener = PowerManager.OnThermalStatusChangedListener { status ->
+                thermalStatusText = thermalStatusLabel(status)
+                runOnUiThread { refreshInfo() }
+            }
+            manager.addThermalStatusListener(mainExecutor, thermalListener!!)
+        }
+    }
+
+    private fun thermalStatusLabel(status: Int): String = when (status) {
+        PowerManager.THERMAL_STATUS_NONE -> "Normal"
+        PowerManager.THERMAL_STATUS_LIGHT -> "Leve"
+        PowerManager.THERMAL_STATUS_MODERATE -> "Moderado"
+        PowerManager.THERMAL_STATUS_SEVERE -> "Elevado"
+        PowerManager.THERMAL_STATUS_CRITICAL -> "Crítico"
+        PowerManager.THERMAL_STATUS_EMERGENCY -> "Emergência"
+        PowerManager.THERMAL_STATUS_SHUTDOWN -> "Desligamento térmico"
+        else -> "Desconhecido"
+    }
+
+    private fun hasUsageAccess(): Boolean {
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        @Suppress("DEPRECATION")
+        return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun openUsageAccessSettings() {
+        try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        catch (_: Exception) { Toast.makeText(this, "Configuração de acesso de uso indisponível.", Toast.LENGTH_LONG).show() }
+    }
+
+    private fun showUsageStats() {
+        if (!hasUsageAccess()) {
+            Toast.makeText(this, "Autorize Estatísticas de uso nas configurações do Android.", Toast.LENGTH_LONG).show()
+            openUsageAccessSettings()
+            return
+        }
+        val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val end = System.currentTimeMillis()
+        val start = end - 24L * 60L * 60L * 1000L
+        val rows = usage.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
+            .filter { it.totalTimeInForeground > 0L }.sortedByDescending { it.totalTimeInForeground }.take(8)
+        val report = if (rows.isEmpty()) "Nenhuma estatística disponível para as últimas 24 horas." else rows.joinToString("\n") {
+            val minutes = it.totalTimeInForeground / 60000L
+            "${it.packageName}: ${minutes / 60} h ${minutes % 60} min"
+        }
+        details.append("\n\nUSO DE APLICATIVOS — ÚLTIMAS 24 HORAS\n$report")
+    }
+
+    private fun loadGames() {
+        gameActions.removeAllViews()
+        val header = TextView(this).apply {
+            text = "Jogos reconhecidos pelo Android"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setPadding(0, 12, 0, 8)
+        }
+        gameActions.addView(header)
+        if (Build.VERSION.SDK_INT < 26) {
+            gameActions.addView(TextView(this).apply {
+                text = "A classificação automática de jogos exige Android 8 ou superior."
+                setTextColor(Color.LTGRAY)
+            })
+            return
+        }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val games = packageManager.queryIntentActivities(launcher, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .filter { it.activityInfo.applicationInfo.category == android.content.pm.ApplicationInfo.CATEGORY_GAME }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (games.isEmpty()) {
+            gameActions.addView(TextView(this).apply {
+                text = "Nenhum jogo foi identificado automaticamente. A lista depende da categoria informada por cada aplicativo."
+                setTextColor(Color.LTGRAY)
+                textSize = 13f
+            })
+            return
+        }
+        games.forEach { item ->
+            val label = item.loadLabel(packageManager).toString()
+            gameActions.addView(Button(this).apply {
+                text = "▶  $label"
+                setOnClickListener {
+                    val launch = Intent(Intent.ACTION_MAIN).apply {
+                        component = android.content.ComponentName(item.activityInfo.packageName, item.activityInfo.name)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    try { startActivity(launch) }
+                    catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Não foi possível abrir $label", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            })
+        }
+        gameActions.addView(TextView(this).apply {
+            text = "${games.size} jogo(s) encontrado(s). O botão abre o jogo escolhido; não encerra processos nem altera configurações protegidas do sistema."
+            textSize = 12f
+            setTextColor(Color.rgb(170, 185, 205))
+            setPadding(0, 8, 0, 12)
+        })
     }
 
     private fun addAction(label: String, action: () -> Unit) {
@@ -164,12 +305,39 @@ class MainActivity : Activity() {
         val totalMb = memory.totalMem / (1024 * 1024)
         val availableMb = memory.availMem / (1024 * 1024)
         val usedMb = totalMb - availableMb
+        val ramPercent = if (totalMb > 0) usedMb * 100 / totalMb else 0
+        val storageSummary = try {
+            val stats = StatFs(filesDir.absolutePath)
+            val total = stats.totalBytes
+            val used = (total - stats.availableBytes).coerceAtLeast(0)
+            val percent = if (total > 0) used * 100 / total else 0
+            String.format(Locale.getDefault(), "%.1f / %.1f GB (%d%%)", used / 1073741824.0, total / 1073741824.0, percent)
+        } catch (_: Exception) { "Indisponível" }
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryLevel = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val batteryScale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val batteryStatus = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val batteryPercent = if (batteryLevel >= 0 && batteryScale > 0) batteryLevel * 100 / batteryScale else -1
+        val charging = batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING || batteryStatus == BatteryManager.BATTERY_STATUS_FULL
+        val rx = TrafficStats.getTotalRxBytes()
+        val tx = TrafficStats.getTotalTxBytes()
+        val traffic = if (rx >= 0 && tx >= 0) "Recebido: ${rx / 1048576} MB · Enviado: ${tx / 1048576} MB" else "Indisponível"
+        val sensorCount = sensors.getSensorList(Sensor.TYPE_ALL).size
+        val uptime = android.os.SystemClock.elapsedRealtime() / 60000L
         details.text = """
             Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
             Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
             Arquitetura: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
             Núcleos lógicos: ${Runtime.getRuntime().availableProcessors()}
-            RAM: ${usedMb} MB usados / ${totalMb} MB (${if (totalMb > 0) (usedMb * 100 / totalMb) else 0}%)
+            RAM: ${usedMb} MB usados / ${totalMb} MB ($ramPercent%)
+            Armazenamento interno: $storageSummary
+            Bateria: ${if (batteryPercent >= 0) "$batteryPercent%" else "Indisponível"} · ${if (charging) "Carregando" else "Não carregando"}
+            Temperatura da bateria: ${battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)?.let { if (it >= 0) String.format(Locale.getDefault(), "%.1f °C", it / 10.0) else "Indisponível" } ?: "Indisponível"}
+            Estado térmico do sistema: $thermalStatusText
+            Acesso às estatísticas de uso: ${if (hasUsageAccess()) "Autorizado" else "Não autorizado"}
+            Tempo ligado: ${uptime / 60} h ${uptime % 60} min
+            Sensores detectados: $sensorCount
+            Tráfego acumulado: $traffic
             Wi-Fi: $wifiState
             Localização: ${if (locationGranted) "Autorizada" else "Não autorizada"}
             Wi-Fi próximo: ${if (nearbyGranted) "Autorizado/dispensado" else "Não autorizado"}
@@ -214,7 +382,17 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::details.isInitialized) refreshInfo()
+    }
+
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val manager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            thermalListener?.let { manager.removeThermalStatusListener(it) }
+        }
+        thermalListener = null
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         super.onDestroy()

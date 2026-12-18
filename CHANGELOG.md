@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.5.0
+
+- Add an integrated Game Booster diagnostics screen with 15 tools: thermal history, optional overlay, FPS availability, CPU, GPU capability, battery, RAM history, network, sensors, report export, developer diagnostics, bounded benchmarks, thermal limitation status, session comparison and dashboard customization.
+- Use only public Android APIs and clearly disclose metrics that the operating system does not expose to ordinary apps.
+- Synchronize Android versionCode 10 and versionName 0.5.0.
+
+
+## 0.4.9
+
+- Add thermal-status monitoring on Android 10+ with lifecycle-safe listener registration and a fallback on older versions.
+- Display battery temperature when exposed by the device and show Usage Access authorization state.
+- Add optional last-24-hour app usage summaries through UsageStatsManager; the user must enable Usage Access in Android Settings.
+- Keep privileged BATTERY_STATS, notification access, overlays and cross-app performance manipulation out of this release.
+- Increment Android versionCode to 9 and versionName to 0.4.9.
+
+
+## 0.4.8
+
+- Add a native Game Booster section that detects Android-classified games and provides direct launch shortcuts.
+- Keep the feature compatible with Android 8+ game categorization and clearly document that CPU/GPU scheduling remains system-controlled.
+- Increment Android versionCode to 8 and versionName to 0.4.8.
+
+## 0.4.7
+
+- Add user-started allowlisted Termux RUN_COMMAND tasks for kernel, accessible storage, battery and Wi-Fi diagnostics.
+- Detect Termux and the separate Termux:API companion independently; limit callback output and store the latest task result locally.
+- Increment Android versionCode to 7 and versionName to 0.4.7.
+
+
+## 0.4.6
+
+- Align all multiplatform artifact names and release metadata on version 0.4.6.
+- Run validation and build jobs on every pushed branch, not only on main.
+- Increment Android versionCode to 6 and versionName to 0.4.6.
+
+
+## 0.4.5
+
+- Add Android internal-storage usage, battery state, cumulative network traffic, sensor inventory and uptime to the dashboard.
+- Preserve existing Termux, permission, foreground-service and safe file-picker actions.
+- Increment Android versionCode to 5 and versionName to 0.4.5.
+
+
 ## 0.4.4
 
 - Add the square System Monitor logo to Windows executables and Linux DEB packages.
