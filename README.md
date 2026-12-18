@@ -1,6 +1,6 @@
 # System Monitor — v0.5.1
 
-Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
+System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
 ## Stable build toolchain (December 16, 2026)
 
@@ -23,8 +23,9 @@ The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 
 
 | Path | Purpose |
 |---|---|
-| `android/` | Native Kotlin Android application; debug APK built by the Build workflow |
+| `android/` | Native Kotlin Android application; debug APK built by the Build workflow; also the Android app route for supported ChromeOS devices |
 | `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor, built on Windows Server 2025 with the current stable Visual Studio image (Visual Studio 2027 as of December 2026) |
+| ChromeOS | Android APK on ChromeOS devices with Android app support; x86_64/ARM64 Linux packages through the ChromeOS Linux development environment (Crostini) |
 | `native/` | Shared C++17 system metadata library and smoke test |
 | `core/` | Python system metrics API |
 | `main.py`, `index.html`, `style.css`, `app.js` | Local web dashboard and HTTP service |
@@ -43,6 +44,12 @@ Open http://127.0.0.1:8765 on the same device. The service binds to loopback onl
 ## Android
 
 The Android app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow builds a debug APK and uploads it as an individual APK asset in the GitHub Release. Windows and Linux builds are also published as separate, directly downloadable files (EXE, DEB and AppImage), not archive bundles.
+
+## ChromeOS
+
+ChromeOS support reuses the existing Android and Linux deliverables; it does not create a separate ChromeOS package. On Chromebooks that support Android apps, use the Android APK through a supported Android app distribution path. In the ChromeOS Linux development environment (Crostini), use the matching Linux architecture package (DEB or AppImage). The workflow checks package structure and manifest compatibility, but those checks are not a substitute for testing on a physical Chromebook.
+
+The Android manifest declares touch input optional and the main activity resizable for Chromebook form factors. Wear OS and Galaxy Watch are not targets.
 
 ## Windows
 
