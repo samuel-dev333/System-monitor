@@ -34,7 +34,7 @@ class MonitorForegroundService : Service() {
         startForeground(NOTIFICATION_ID, buildNotification("Coletando uso de memória"))
         handler.removeCallbacks(updateTask)
         handler.post(updateTask)
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     private fun updateNotification() {
