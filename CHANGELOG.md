@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.10
+
+- Remove the legacy in-workflow Scorecard job so OIDC publication is handled only by the isolated Scorecard workflow.
+- Correct the release job dependency list to match the isolated security workflows.
+- Keep Super-Linter's workflow checks aligned with the custom Ubuntu 26.04 runner label and preserve dedicated zizmor scanning.
+- Synchronize Android versionCode 20, versionName 0.5.10 and all release artifact labels.
+
 ## 0.5.9
 
 - Fix the CodeQL Java/Kotlin build by generating the Android launcher resources before Gradle resource linking.

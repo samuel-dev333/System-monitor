@@ -4,5 +4,4 @@ self-hosted-runner:
 paths:
   .github/workflows/scorecard.yml:
     ignore:
-      - 'unknown key "cache-mode"'
-      - 'unexpected key "cache-mode"'
+      - 'cache-mode'

@@ -22,7 +22,7 @@ The repository uses stable, non-preview GitHub Actions pinned to immutable commi
 - CodeQL, dependency review and the build pipeline receive separate, least-privilege permission scopes.
 - Prowler uses the IaC provider only. It receives no cloud-account credentials and does not push findings to an external Prowler Cloud account.
 - Dependabot and Dependency Review do not automatically merge or install proposed dependencies.
-- Findings from secret, dependency, workflow and code scans are release gates. Prowler may be skipped only when IaC detection succeeds and no supported IaC files exist.
+- Findings from secret, dependency, workflow and code scans in the build pipeline are release gates. Scorecard runs independently as a repository-posture assessment; it is isolated to satisfy its OIDC publication policy. Prowler may be skipped only when IaC detection succeeds and no supported IaC files exist.
 
 ## Maintenance
 
