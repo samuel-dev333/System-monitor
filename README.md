@@ -1,4 +1,4 @@
-# System Monitor — v0.5.1
+# System Monitor — v0.5.2
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
