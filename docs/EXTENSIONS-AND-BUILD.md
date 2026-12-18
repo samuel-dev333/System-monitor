@@ -77,4 +77,4 @@ Reject path traversal, duplicate manifest keys, undeclared executable files, inc
 
 ## Status
 
-Design proposal only. No extension loader, extension manager, SDK, CLI or additional package format is claimed to exist in v0.5.7. Each feature must be implemented, tested and documented before being advertised.
+Design proposal only. No extension loader, extension manager, SDK, CLI or additional package format is claimed to exist in v0.5.8. Each feature must be implemented, tested and documented before being advertised.

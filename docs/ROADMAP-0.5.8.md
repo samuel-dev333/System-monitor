@@ -1,7 +1,7 @@
-# System Monitor 0.5.7 — Feature Roadmap
+# System Monitor 0.5.8 — Feature Roadmap
 
 ## Status
-This is the complete requested feature scope, not a claim that every item is implemented in v0.5.7. Existing working features must be preserved. A feature is delivered only after implementation, platform capability checks, automated tests and regression tests pass.
+This is the complete requested feature scope, not a claim that every item is implemented in v0.5.8. Existing working features must be preserved. A feature is delivered only after implementation, platform capability checks, automated tests and regression tests pass.
 
 ## Monitoring and hardware
 - CPU: total/per-core load, frequency and history.
@@ -93,4 +93,4 @@ Targets remain Android, Linux, Windows and ChromeOS. Kotlin handles Android APIs
 - Installation, upgrade, downgrade/rollback and uninstall smoke tests in clean environments.
 - Publish extension SDK templates and a local command-line build tool only after its interface is specified and tested.
 
-These are design proposals. They are not part of the shipped 0.5.7 binaries unless implementation and validation are explicitly recorded in a later changelog.
+These are design proposals. They are not part of the shipped 0.5.8 binaries unless implementation and validation are explicitly recorded in a later changelog.

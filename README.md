@@ -1,4 +1,4 @@
-# System Monitor — v0.5.7
+# System Monitor — v0.5.8
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
@@ -76,11 +76,11 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.5.7)
+## Release Engineering and publication gates (v0.5.8)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
-Mandatory gates include all platform builds, native C++ tests, Python/JavaScript/Shell/XML checks, regression tests, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Any failed, skipped, cancelled or inconclusive required job blocks publication.
+Mandatory gates include all platform builds, native C++ tests, Python/JavaScript/Shell/XML checks, regression tests, Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL, OpenSSF Scorecard, conditional Prowler IaC scanning, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Any failed, skipped, cancelled or inconclusive required job blocks publication.
 
 Release assets include platform packages, SHA256SUMS, a JSON release manifest, a validation report and a CycloneDX SBOM for Python requirements. GitHub build-provenance attestations are generated for uploaded assets. The SBOM currently covers Python dependencies, not every operating-system or Android SDK component.
 
@@ -88,9 +88,11 @@ Checksums detect file changes when the checksum source is trusted. GitHub proven
 
 CI package checks do not prove runtime compatibility on every physical device. Android and ChromeOS hardware tests remain necessary.
 
-See docs/RELEASE_ENGINEERING.md and docs/ROADMAP-0.5.7.md. Roadmap and extension-system proposals are not represented as shipped until implemented and tested. See docs/EXTENSIONS-AND-BUILD.md for the extension and packaging design.
+See docs/RELEASE_ENGINEERING.md, docs/ROADMAP-0.5.8.md and docs/SECURITY-TOOLCHAIN.md. Roadmap and extension-system proposals are not represented as shipped until implemented and tested. See docs/EXTENSIONS-AND-BUILD.md for the extension and packaging design.
 
 ## Build workflow
+
+Dependabot monitors GitHub Actions, Python, Gradle and NuGet dependencies weekly. Marketplace Actions are pinned to full commit SHAs; Prowler runs only when IaC is present in designated infrastructure directories. See [the security toolchain](docs/SECURITY-TOOLCHAIN.md).
 
 The workflow at `.github/workflows/build.yml` intentionally selects stable release channels and excludes Alpha, Beta, RC, EAP, nightly and preview toolchains. Successful builds still need device-level Android and Windows runtime checks.
 

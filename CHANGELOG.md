@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.8
+
+- Add pinned GitHub Marketplace checks: Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL and OpenSSF Scorecard.
+- Add conditional Prowler IaC scanning; it runs only when supported infrastructure directories contain IaC files.
+- Configure Dependabot for GitHub Actions, Python, Gradle and NuGet dependency updates.
+- Pin workflow Actions to immutable commit SHAs and disable persisted checkout credentials.
+- Fix Windows ARM64 PE validation by reading the COFF machine field directly, avoiding GNU objdump's unsupported ARM64 PE parsing.
+- Synchronize Android versionCode 18, versionName 0.5.8 and all release artifact labels.
+- Keep release publication blocked until all required builds, scans, tests and compatibility checks pass.
+
+
 ## 0.5.7
 
 - Fix DEB package validation by capturing the full package listing before searching, avoiding a false SIGPIPE failure under pipefail.
