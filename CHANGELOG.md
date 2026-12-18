@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.13
+
+- Rebuild the main workflow from the canonical single-job layout, removing duplicate Scorecard, Prowler and release sections.
+- Isolate Scorecard in its own workflow and remove it from the build workflow's release dependencies.
+- Recreate the Super-Linter environment block with a correctly quoted YAML filter and explicit workflow/YAML validators.
+- Synchronize Android versionCode 23, versionName 0.5.13 and all release artifact labels.
+
 ## 0.5.12
 
 - Restore the complete repository tree and preserve all existing application, native, build, test and documentation files.
