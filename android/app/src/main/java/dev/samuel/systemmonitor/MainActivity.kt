@@ -20,6 +20,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
@@ -40,7 +41,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.4.3"
+            text = "SYSTEM MONITOR 0.4.4"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -56,6 +57,10 @@ class MainActivity : Activity() {
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
         addAction("Atualizar painel") { refreshInfo() }
+        addAction("Conectar ao Termux") {
+            Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
+            refreshInfo()
+        }
         addAction("Solicitar localização") { requestPermissionsCompat(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 100) }
         addAction("Solicitar dispositivos Wi-Fi próximos") { requestNearbyWifi() }
         addAction("Solicitar sensores corporais") { requestBodySensors() }
@@ -174,6 +179,7 @@ class MainActivity : Activity() {
             Otimização de bateria ignorada: $batteryExempt
             WakeLock: ${wakeLock?.isHeld == true}
             Install Referrer: $installReferrerText
+            Termux: ${TermuxBridge.statusSummary(this)}
             Shizuku/root: integração não ativada nesta versão
         """.trimIndent()
     }
