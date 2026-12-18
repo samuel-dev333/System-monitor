@@ -1,8 +1,8 @@
-name: System Monitor v0.4.4 builds
+name: System Monitor v0.4.6 builds
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -85,13 +85,13 @@ jobs:
           APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
           mkdir -p artifacts/android
-          cp "$APK" artifacts/android/System-monitor-v0.4.4.apk
-          unzip -l artifacts/android/System-monitor-v0.4.4.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
+          cp "$APK" artifacts/android/System-monitor-v0.4.6.apk
+          unzip -l artifacts/android/System-monitor-v0.4.6.apk | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' || true
       - name: Upload Android universal APK
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.4-android-universal
-          path: artifacts/android/System-monitor-v0.4.4.apk
+          name: System-monitor-v0.4.6-android-universal
+          path: artifacts/android/System-monitor-v0.4.6.apk
           if-no-files-found: error
 
   windows:
@@ -121,19 +121,19 @@ jobs:
           magick assets/icon-square-256.png -define icon:auto-resize=256,128,64,48,32,24,16 assets/system-monitor.ico
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
-        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.4 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v0.4.6 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
       - name: Rename Windows executable for release
         shell: pwsh
         run: |
-          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4.exe"
-          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4-${{ matrix.arch }}.exe"
+          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.6.exe"
+          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.6-${{ matrix.arch }}.exe"
           if (!(Test-Path $source)) { throw "Missing Windows executable: $source" }
           Move-Item $source $target
       - name: Upload Windows executable
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.4-windows-${{ matrix.arch }}
-          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.4-${{ matrix.arch }}.exe
+          name: System-monitor-v0.4.6-windows-${{ matrix.arch }}
+          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v0.4.6-${{ matrix.arch }}.exe
           if-no-files-found: error
 
   linux:
@@ -166,17 +166,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Build native Linux executable
-        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.4.4 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
+        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v0.4.6 --add-data "index.html:." --add-data "style.css:." --add-data "app.js:." main.py
       - name: Build Debian package
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           PKG="$PWD/pkgroot"
-          install -D -m 0755 dist/System-monitor-v0.4.4 "$PKG/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v0.4.6 "$PKG/usr/bin/System-monitor"
           install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
           Package: system-monitor
-          Version: 0.4.4
+          Version: 0.4.6
           Section: utils
           Priority: optional
           Architecture: ${{ matrix.deb_arch }}
@@ -196,15 +196,15 @@ jobs:
           Terminal=false
           Categories=System;Monitor;
           EOF
-          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.4.4-${{ matrix.deb_arch }}.deb"
-          dpkg-deb --info "artifacts/System-monitor-v0.4.4-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v0.4.6-${{ matrix.deb_arch }}.deb"
+          dpkg-deb --info "artifacts/System-monitor-v0.4.6-${{ matrix.deb_arch }}.deb"
       - name: Build AppImage
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           APPDIR="$PWD/AppDir"
-          install -D -m 0755 dist/System-monitor-v0.4.4 "$APPDIR/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v0.4.6 "$APPDIR/usr/bin/System-monitor"
           install -d "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
           cat > "$APPDIR/system-monitor.desktop" <<'EOF'
           [Desktop Entry]
@@ -245,15 +245,15 @@ jobs:
           chmod +x appimagetool
           ./appimagetool --appimage-extract
           test -x squashfs-root/AppRun
-          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.4.4-${{ matrix.arch }}.AppImage"
-          file "artifacts/System-monitor-v0.4.4-${{ matrix.arch }}.AppImage"
+          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun "$APPDIR" "artifacts/System-monitor-v0.4.6-${{ matrix.arch }}.AppImage"
+          file "artifacts/System-monitor-v0.4.6-${{ matrix.arch }}.AppImage"
       - name: Upload Linux packages
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.4-linux-${{ matrix.arch }}
+          name: System-monitor-v0.4.6-linux-${{ matrix.arch }}
           path: |
-            artifacts/System-monitor-v0.4.4-${{ matrix.deb_arch }}.deb
-            artifacts/System-monitor-v0.4.4-${{ matrix.arch }}.AppImage
+            artifacts/System-monitor-v0.4.6-${{ matrix.deb_arch }}.deb
+            artifacts/System-monitor-v0.4.6-${{ matrix.arch }}.AppImage
           if-no-files-found: error
 
   linux-x86-32:
@@ -286,31 +286,31 @@ jobs:
             /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
             cd /src
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v0.4.4 \
+              --name System-monitor-v0.4.6 \
               --add-data "index.html:." --add-data "style.css:." \
               --add-data "app.js:." main.py
             PKG=/tmp/system-monitor-pkg
-            install -D -m 0755 dist/System-monitor-v0.4.4 "$PKG/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v0.4.6 "$PKG/usr/bin/System-monitor"
             install -d "$PKG/DEBIAN"
-            printf '%s\n' 'Package: system-monitor' 'Version: 0.4.4' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
+            printf '%s\n' 'Package: system-monitor' 'Version: 0.4.6' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
             install -d /src/artifacts
             install -d "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/256x256/apps"
             install -m 0644 /src/system-monitor.png "$PKG/usr/share/icons/hicolor/256x256/apps/system-monitor.png"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor system resources' 'Exec=/usr/bin/System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$PKG/usr/share/applications/system-monitor.desktop"
-            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.4.4-i386.deb
-            dpkg-deb --info /src/artifacts/System-monitor-v0.4.4-i386.deb
+            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v0.4.6-i386.deb
+            dpkg-deb --info /src/artifacts/System-monitor-v0.4.6-i386.deb
           CHROOT_SCRIPT
           sudo chroot "$ROOTFS" /bin/bash /build-i386.sh
           sudo rm "$ROOTFS/build-i386.sh"
           mkdir -p artifacts
-          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.4.4-i386.deb" artifacts/
-          file artifacts/System-monitor-v0.4.4-i386.deb
-          test -s artifacts/System-monitor-v0.4.4-i386.deb
+          sudo cp "$ROOTFS/src/artifacts/System-monitor-v0.4.6-i386.deb" artifacts/
+          file artifacts/System-monitor-v0.4.6-i386.deb
+          test -s artifacts/System-monitor-v0.4.6-i386.deb
       - name: Upload Linux x86 32-bit DEB
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.4-linux-x86
-          path: artifacts/System-monitor-v0.4.4-i386.deb
+          name: System-monitor-v0.4.6-linux-x86
+          path: artifacts/System-monitor-v0.4.6-i386.deb
           if-no-files-found: error
 
   linux-x86-32-appimage:
@@ -351,11 +351,11 @@ jobs:
             cd /src
             mkdir -p /src/artifacts
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v0.4.4 \
+              --name System-monitor-v0.4.6 \
               --add-data "index.html:." --add-data "style.css:." \
               --add-data "app.js:." main.py
             APPDIR=/src/AppDir
-            install -D -m 0755 dist/System-monitor-v0.4.4 "$APPDIR/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v0.4.6 "$APPDIR/usr/bin/System-monitor"
             mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=false' 'Categories=System;Monitor;' > "$APPDIR/system-monitor.desktop"
             cp "$APPDIR/system-monitor.desktop" "$APPDIR/usr/share/applications/system-monitor.desktop"
@@ -381,15 +381,15 @@ jobs:
           APPIMAGETOOL="$RUNNER_TEMP/squashfs-root/AppRun"
           test -x "$APPIMAGETOOL"
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
-          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
-          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
-          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
-          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.4-i686.AppImage"
+          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.6-i686.AppImage"
+          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.6-i686.AppImage"
+          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.6-i686.AppImage"
+          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v0.4.6-i686.AppImage"
       - name: Upload Linux x86 32-bit AppImage
         uses: actions/upload-artifact@v6
         with:
-          name: System-monitor-v0.4.4-linux-x86-appimage
-          path: artifacts/System-monitor-v0.4.4-i686.AppImage
+          name: System-monitor-v0.4.6-linux-x86-appimage
+          path: artifacts/System-monitor-v0.4.6-i686.AppImage
           if-no-files-found: error
 
   release:
@@ -411,19 +411,19 @@ jobs:
           find release-assets -maxdepth 1 -type f -printf '%f\n' | sort
           test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 10
           for asset in \
-            System-monitor-v0.4.4.apk \
-            System-monitor-v0.4.4-x64.exe \
-            System-monitor-v0.4.4-arm64.exe \
-            System-monitor-v0.4.4-x86.exe \
-            System-monitor-v0.4.4-amd64.deb \
-            System-monitor-v0.4.4-x86_64.AppImage \
-            System-monitor-v0.4.4-arm64.deb \
-            System-monitor-v0.4.4-arm64.AppImage \
-            System-monitor-v0.4.4-i386.deb \
-            System-monitor-v0.4.4-i686.AppImage; do
+            System-monitor-v0.4.6.apk \
+            System-monitor-v0.4.6-x64.exe \
+            System-monitor-v0.4.6-arm64.exe \
+            System-monitor-v0.4.6-x86.exe \
+            System-monitor-v0.4.6-amd64.deb \
+            System-monitor-v0.4.6-x86_64.AppImage \
+            System-monitor-v0.4.6-arm64.deb \
+            System-monitor-v0.4.6-arm64.AppImage \
+            System-monitor-v0.4.6-i386.deb \
+            System-monitor-v0.4.6-i686.AppImage; do
             test -s "release-assets/$asset"
           done
-          if ! gh release view v0.4.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create v0.4.4 --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.4.4" --notes "System Monitor 0.4.4. Downloads are provided as individual APK, EXE, DEB and AppImage files."
+          if ! gh release view v0.4.6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v0.4.6 --repo "$GITHUB_REPOSITORY" --title "System Monitor v0.4.6" --notes "System Monitor 0.4.6. Downloads are provided as individual APK, EXE, DEB and AppImage files."
           fi
-          gh release upload v0.4.4 --repo "$GITHUB_REPOSITORY" release-assets/* --clobber
+          gh release upload v0.4.6 --repo "$GITHUB_REPOSITORY" release-assets/* --clobber

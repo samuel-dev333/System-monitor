@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.6
+
+- Align all multiplatform artifact names and release metadata on version 0.4.6.
+- Run validation and build jobs on every pushed branch, not only on main.
+- Increment Android versionCode to 6 and versionName to 0.4.6.
+
+
 ## 0.4.5
 
 - Add Android internal-storage usage, battery state, cumulative network traffic, sensor inventory and uptime to the dashboard.

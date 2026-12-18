@@ -1,4 +1,4 @@
-# System Monitor — v0.4.5
+# System Monitor — v0.4.6
 
 Multiplatform system-monitoring project with Android (Kotlin), Windows desktop (C#/.NET), C/C++, Python, Shell and a shared web dashboard.
 
