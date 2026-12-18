@@ -1,4 +1,4 @@
-# System Monitor — v0.5.11
+# System Monitor — v0.5.12
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
@@ -76,7 +76,7 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.5.11)
+## Release Engineering and publication gates (v0.5.12)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
@@ -88,7 +88,7 @@ Checksums detect file changes when the checksum source is trusted. GitHub proven
 
 CI package checks do not prove runtime compatibility on every physical device. Android and ChromeOS hardware tests remain necessary.
 
-See docs/RELEASE_ENGINEERING.md, docs/ROADMAP-0.5.8.md and docs/SECURITY-TOOLCHAIN.md. Roadmap and extension-system proposals are not represented as shipped until implemented and tested. See docs/EXTENSIONS-AND-BUILD.md for the extension and packaging design.
+See docs/RELEASE_ENGINEERING.md, docs/ROADMAP-0.5.12.md and docs/SECURITY-TOOLCHAIN.md. Roadmap and extension-system proposals are not represented as shipped until implemented and tested. See docs/EXTENSIONS-AND-BUILD.md for the extension and packaging design.
 
 ## Build workflow
 

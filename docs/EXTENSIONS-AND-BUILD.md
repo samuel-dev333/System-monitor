@@ -77,18 +77,18 @@ Reject path traversal, duplicate manifest keys, undeclared executable files, inc
 
 ## Status
 
-Design proposal only. No extension loader, extension manager, SDK, CLI or additional package format is claimed to exist in v0.5.11. Each feature must be implemented, tested and documented before being advertised.
+Design proposal only. No extension loader, extension manager, SDK, CLI or additional package format is claimed to exist in v0.5.12. Each feature must be implemented, tested and documented before being advertised.
 
 
 ## GitHub Marketplace integrations
 
-The CI extension set is deliberately separated from the in-app `.smext` plugin system described above. Installed workflow integrations include Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL, OpenSSF Scorecard, Prowler, Dependabot and Dependency Review.
+The CI extension set is separate from the in-app `.smext` plugin system described above. Installed workflow integrations include Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL, OpenSSF Scorecard, Prowler, Dependabot and Dependency Review.
 
 Potential next additions, subject to a separate decision and compatibility review:
 
 - **Semgrep** — a second static-analysis engine for security patterns that may complement CodeQL. Add only with a non-overlapping ruleset to avoid duplicate findings.
 - **Codecov** — publish test coverage trends after stable coverage reports exist for Python, Kotlin and C++.
 - **Anchore Syft/Grype** — generate and scan SBOMs for release artifacts and container images if the project begins shipping containers; avoid scanning unrelated artifacts with unsuitable defaults.
-- **actionlint as a dedicated action** — consider only if the Super-Linter actionlint integration becomes insufficient; avoid running duplicate workflow linters without a clear benefit.
+- **Dedicated actionlint action** — consider only if the Super-Linter actionlint integration becomes insufficient; avoid duplicate workflow linters.
 
-These are candidates, not installed features. The project should add one integration at a time and require stable releases, immutable SHA pins, least-privilege permissions and a demonstrated CI benefit.
+These are candidates, not installed features. Add one integration at a time and require stable releases, immutable SHA pins, least-privilege permissions and a demonstrated CI benefit.

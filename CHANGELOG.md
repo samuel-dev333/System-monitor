@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.12
+
+- Restore the complete repository tree and preserve all existing application, native, build, test and documentation files.
+- Reapply the CI corrections on top of the full source tree instead of replacing unrelated repository paths.
+- Synchronize Android versionCode 22, versionName 0.5.12 and every release artifact label.
+
 ## 0.5.11
 
 - Fix the Super-Linter file-filter YAML value that prevented GitHub from parsing and scheduling the build workflow.
