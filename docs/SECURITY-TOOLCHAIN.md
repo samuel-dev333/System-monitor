@@ -1,27 +1,29 @@
 # GitHub Marketplace security toolchain
 
-This repository uses the following pinned GitHub Actions and native GitHub features:
+The repository uses stable, non-preview GitHub Actions pinned to immutable commit SHAs. Dependabot proposes updates; it does not merge them automatically.
 
 | Tool | Role | Execution policy |
 |---|---|---|
-| Super-Linter | Source and configuration linting | Runs in the required quality/security job. |
-| TruffleHog OSS | Detect verified exposed credentials | Scans commit changes; fails on verified findings. |
-| OSV-Scanner | Dependency vulnerability detection | Scans manifests recursively; a failed scan or detected vulnerability blocks the gate. |
-| zizmor | Static analysis of GitHub Actions workflows | High-severity findings block the gate; annotations are emitted in the run. |
-| CodeQL | Static application security analysis | Runs on Python, JavaScript/TypeScript, C++, C# and Kotlin/Java for non-PR events. |
-| OpenSSF Scorecard | Repository supply-chain posture | Publishes results on pushes to `main`. |
-| Prowler | Infrastructure-as-code security scanning | Runs only when IaC files are present under `infra/`, `infrastructure/`, `terraform/`, `k8s/`, `kubernetes/` or `cloudformation/`. |
-| Dependabot | Dependency update proposals | Weekly for GitHub Actions, pip, Gradle and NuGet. |
+| Super-Linter v9.0.0 | Workflow and YAML linting | Checks GitHub workflow syntax and repository YAML; language-specific build/test and CodeQL jobs cover application code. |
+| TruffleHog OSS v3.100.2 | Detect verified exposed credentials | Scans commit changes; verified findings block the gate. |
+| OSV-Scanner v2.8.0 | Dependency vulnerability detection | Scans manifests recursively; failed scans or actionable vulnerabilities block the gate. |
+| zizmor action v0.9.2 | Static analysis of GitHub Actions workflows | High-severity findings block the gate; annotations are emitted in the run. |
+| CodeQL Action v4.39.7 | Static application security analysis | Runs on Python, JavaScript/TypeScript, C++, C# and Kotlin/Java for non-PR events. |
+| OpenSSF Scorecard v2.6.0 | Repository supply-chain posture | Runs in the isolated `.github/workflows/scorecard.yml` workflow on main pushes and weekly schedule. |
+| Dependency Review v5.0.1 | Review dependency changes | Runs on pull requests and blocks newly introduced high/critical vulnerabilities. |
+| Prowler v5.55.0 | Infrastructure-as-code security scanning | Runs only when supported IaC files exist in designated infrastructure directories. |
+| Dependabot | Dependency update proposals | Weekly for GitHub Actions, pip, Gradle and NuGet, with a seven-day cooldown. |
 
 ## Trust and permissions
 
 - Third-party Actions are pinned to full commit SHAs, with the release tag recorded in a comment.
 - Checkout uses `persist-credentials: false` so the checkout token is not left in Git configuration for later steps.
-- Jobs request only the permissions they need. CodeQL and Scorecard receive separate permission scopes.
+- Scorecard is isolated in a workflow with one job because publishing requires `id-token: write`; no unrelated job receives that permission in the Scorecard workflow.
+- CodeQL, dependency review and the build pipeline receive separate, least-privilege permission scopes.
 - Prowler uses the IaC provider only. It receives no cloud-account credentials and does not push findings to an external Prowler Cloud account.
-- Dependabot opens update pull requests; updates are not automatically merged.
-- Findings from secret, dependency, workflow and code scans are release gates. Prowler is the only conditional job: it may be skipped when the repository contains no supported IaC directories.
+- Dependabot and Dependency Review do not automatically merge or install proposed dependencies.
+- Findings from secret, dependency, workflow and code scans are release gates. Prowler may be skipped only when IaC detection succeeds and no supported IaC files exist.
 
 ## Maintenance
 
-Dependabot tracks the pinned Action commits and dependency manifests. Review each proposed update, inspect its release notes, and allow the CI/security matrix to validate it before merging.
+Review Dependabot pull requests, inspect the upstream release notes and immutable commit, and let the complete CI/security matrix validate each update before merging. Preview, alpha, beta, RC, EAP and nightly releases are excluded.

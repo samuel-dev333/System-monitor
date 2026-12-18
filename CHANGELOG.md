@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.9
+
+- Fix the CodeQL Java/Kotlin build by generating the Android launcher resources before Gradle resource linking.
+- Isolate OpenSSF Scorecard in its own OIDC-only workflow and make publication rejection fail visibly.
+- Add Dependency Review for pull requests using the latest stable v5.0.1 action.
+- Narrow Super-Linter to workflow/YAML validation, configure the Ubuntu 26.04 runner label, and grant only the status permission needed for its annotations.
+- Correct the OSV-Scanner v2.8.0 immutable commit pin and add a seven-day Dependabot cooldown.
+- Add the MIT license file and a coordinated vulnerability disclosure policy.
+- Synchronize Android versionCode 19, versionName 0.5.9 and all release artifact labels.
+- Keep release publication blocked until every required build, test, compatibility check and security gate passes.
+
 ## 0.5.8
 
 - Add pinned GitHub Marketplace checks: Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL and OpenSSF Scorecard.

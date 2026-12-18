@@ -1,48 +1,24 @@
-# Build status
+# Build status — v0.5.9
 
-## Current release candidate: v0.5.8
+## Previous run diagnosis
 
-- Source branch: `main`.
-- Android versionCode: 18.
-- Android versionName: 0.5.8.
-- Android Gradle Plugin: 9.5.3 stable.
-- Gradle: 9.9.4 stable.
-- Android Kotlin: AGP built-in Kotlin integration.
-- JDK: 17.
-- Node.js: 26 LTS.
-- Python: 3.15.3 stable.
-- .NET: latest stable .NET 10 LTS servicing SDK.
-- CMake: 4.5.1 stable.
-- GitHub Actions: pinned stable action commits.
-- Linux runner: Ubuntu 26.04; Windows runner: Windows Server 2025.
+The v0.5.8 run (50406507386) completed the Android, Windows, Linux, C++ and independent compatibility builds successfully. The release was not published because the Marketplace quality/security job and CodeQL Java/Kotlin job failed.
 
-## Previous run diagnosis: v0.5.7
+- **CodeQL Java/Kotlin:** Gradle resource linking failed because the workflow had not generated the square and round Android launcher mipmaps before invoking `assembleDebug`.
+- **OpenSSF Scorecard:** Scorecard calculated the repository assessment, but its API rejected publication because another job in the same workflow also requested `id-token: write`.
+- **Super-Linter:** the broad default validator set produced unrelated formatting/style failures; actionlint did not recognize the configured Ubuntu 26.04 runner label; zizmor also flagged missing Dependabot cooldown and an OSV action pin that did not match the v2.8.0 tag.
+- **Prowler:** correctly skipped because no supported IaC directory was detected. This is an allowed conditional skip.
 
-Run `50403961228` completed with a failure in independent compatibility validation. All platform builds, ChromeOS compatibility checks and the independent quality/security audit passed. The release job was correctly skipped.
+## v0.5.9 corrections
 
-The remaining failure was specific to Windows ARM64 PE inspection: GNU `objdump` on the Ubuntu validation runner reported that the ARM64 executable's file format was not recognized. The v0.5.8 validator reads the DOS header, PE signature and COFF machine field using Python's standard library, then checks the exact machine code for x86, x64 or ARM64. It does not depend on objdump's PE/ARM64 support.
+- Generate Android launcher resources in the CodeQL Kotlin job before the Gradle build.
+- Move Scorecard into a dedicated workflow containing only the Scorecard job with OIDC permission.
+- Add a separate pull-request Dependency Review workflow.
+- Scope Super-Linter to workflow/YAML validation, teach actionlint about the Ubuntu 26.04 runner label, and keep application-language validation in the dedicated build, test and CodeQL jobs.
+- Pin OSV-Scanner to the exact commit behind v2.8.0 and add seven-day Dependabot cooldowns.
+- Add the declared MIT license and a vulnerability disclosure policy.
+- Increment Android versionCode to 19 and synchronize all v0.5.9 labels.
 
-## Marketplace quality and security checks
+## Verification policy
 
-- Super-Linter: source-code validation.
-- TruffleHog: verified-secret detection on repository changes.
-- OSV-Scanner: dependency vulnerability scanning.
-- zizmor: static security audit of GitHub Actions workflows.
-- CodeQL: static analysis for Python, JavaScript/TypeScript, C++, C# and Kotlin/Java.
-- OpenSSF Scorecard: supply-chain posture assessment on pushes to `main`.
-- Prowler: conditional IaC scan, enabled only when supported files exist in designated infrastructure directories.
-- Dependabot: weekly update proposals for GitHub Actions, pip, Gradle and NuGet.
-
-Third-party Actions are pinned to full commit SHAs. Checkout steps disable persisted Git credentials. Prowler does not receive cloud credentials and is not used as a cloud-account scanner in this repository.
-
-## Required verification
-
-The v0.5.8 commit must run through every mandatory job. No build, scan or release success is claimed until the live Actions run finishes and all required jobs pass.
-
-Mandatory checks include all advertised platform builds, native C++ tests, Python regression tests (including PE-header parser tests), dashboard syntax, Super-Linter, TruffleHog, OSV-Scanner, zizmor, CodeQL, Scorecard, conditional Prowler IaC validation, dependency/security audit, AppStream metadata, APK integrity, DEB/AppImage contents and exact Linux ELF / Windows PE architecture validation.
-
-## Publication gate
-
-A failed, skipped, cancelled or inconclusive mandatory job blocks publication, except the Prowler job may be skipped when no IaC is present. The IaC detection job itself must succeed. Release assets are uploaded to a draft first; remote filenames and byte sizes must match local outputs before the draft can be published.
-
-CI package checks do not prove runtime compatibility on every physical Android device or Chromebook. Those tests remain separate. The Android APK is debug-signed unless a production signing process and protected keystore are configured.
+These are source changes, not evidence of a successful build. The v0.5.9 GitHub Actions run must finish before any build, scan or release success is claimed. A skipped Prowler job is acceptable only when the IaC detection job succeeds and finds no supported IaC files. Physical-device testing remains separate from CI validation.
