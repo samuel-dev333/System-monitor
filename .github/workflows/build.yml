@@ -1,4 +1,4 @@
-name: System Monitor v0.5.1 builds
+name: System Monitor v0.5.1 builds (Android, Linux, Windows, ChromeOS)
 
 on:
   push:
@@ -379,10 +379,48 @@ jobs:
           path: artifacts/System-monitor-v0.5.1-i686.AppImage
           if-no-files-found: error
 
+  chromeos-compatibility:
+    name: ChromeOS compatibility checks (Android and Linux)
+    needs: [android, linux]
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download Android APK
+        uses: actions/download-artifact@v7
+        with:
+          name: System-monitor-v0.5.1-android-universal
+          path: chromeos/android
+      - name: Download Linux x86_64 packages
+        uses: actions/download-artifact@v7
+        with:
+          name: System-monitor-v0.5.1-linux-x86_64
+          path: chromeos/linux-x86_64
+      - name: Download Linux ARM64 packages
+        uses: actions/download-artifact@v7
+        with:
+          name: System-monitor-v0.5.1-linux-arm64
+          path: chromeos/linux-arm64
+      - name: Validate ChromeOS Android and Linux compatibility inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev file unzip
+          APK="chromeos/android/System-monitor-v0.5.1.apk"
+          test -s "$APK"
+          unzip -t "$APK" >/dev/null
+          grep -Fq 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
+          grep -Fq 'android:name="android.hardware.touchscreen" android:required="false"' android/app/src/main/AndroidManifest.xml
+          test "$(dpkg-deb -f chromeos/linux-x86_64/System-monitor-v0.5.1-amd64.deb Architecture)" = "amd64"
+          test "$(dpkg-deb -f chromeos/linux-arm64/System-monitor-v0.5.1-arm64.deb Architecture)" = "arm64"
+          file chromeos/linux-x86_64/System-monitor-v0.5.1-x86_64.AppImage
+          file chromeos/linux-arm64/System-monitor-v0.5.1-arm64.AppImage
+          echo "ChromeOS compatibility package checks passed. Android APK and Crostini-compatible Linux packages are present."
+
   release:
     name: Publish individual release downloads
     if: github.ref == 'refs/heads/main'
-    needs: [validate, android, windows, linux, linux-x86-32, linux-x86-32-appimage]
+    needs: [validate, android, windows, linux, linux-x86-32, linux-x86-32-appimage, chromeos-compatibility]
     runs-on: ubuntu-26.04
     steps:
       - name: Download all build artifacts as individual files
