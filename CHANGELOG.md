@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.16
+
+- Exclude the CycloneDX source SBOM from the installer-only compatibility artifact set, preserving the exact ten-package validation.
+- Pass TruffleHog container version `3.100.2` without the `v` prefix so the GHCR image tag resolves.
+- Run OSV-Scanner and zizmor with `if: always()` so later independent security checks are not skipped after an earlier scanner failure.
+- Keep CodeQL manual build mode for C++, C# and Kotlin/Java; overlay fallback warnings are non-fatal.
+
 ## 0.5.15
 
 - Correct the Super-Linter YAML indentation and remove every explicit false validator toggle, keeping validator selection inclusion-only.

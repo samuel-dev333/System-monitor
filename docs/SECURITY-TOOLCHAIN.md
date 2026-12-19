@@ -31,3 +31,8 @@ The repository uses stable, non-preview GitHub Actions pinned to immutable commi
 ## Maintenance
 
 Review Dependabot pull requests, inspect the upstream release notes and immutable commit, and let the complete CI/security matrix validate each update before merging. Preview, alpha, beta, RC, EAP and nightly releases are excluded.
+
+
+## v0.5.16 scanner execution notes
+
+TruffleHog's action remains pinned to the v3.100.2 commit, while its container version input is `3.100.2` without the `v` prefix to match the GHCR image tag. OSV-Scanner and zizmor are configured with `if: always()` so they execute independently if an earlier scanner fails. CodeQL's C++, C# and Kotlin/Java manual build modes are retained; overlay database fallback messages are informational and do not indicate failed analyses.
