@@ -1,7 +1,14 @@
-## 1.26.7.1
+## 1.26.7.2
+
+- Fix the independent quality audit environment by installing the Qt runtime libraries `libegl1`, `libgl1` and `libxkbcommon0` before running PySide6 regression tests.
+- Explicitly disable CodeQL overlay databases for this workflow; C++, Java/Kotlin and C# retain their manual traced builds and full database analysis without incompatible overlay warnings.
+- Keep the NuGet dependency snapshot workflow unchanged: the snapshot succeeded; the cache write-scope warning is emitted by GitHub's managed dependency-submission token, not the repository build.
+- Advance the Android versionCode to 40 and synchronize all platform/package metadata to `1.26.7.2`.
+
+## 1.26.7.2
 
 - Adopt the four-part `MAJOR.MINOR.PATCH.REVISION` version format inspired by Minecraft Bedrock; `7` is the patch/update number and the final `1` is its revision.
-- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow labels and release metadata to `1.26.7.1`; advance Android `versionCode` to 39.
+- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow labels and release metadata to `1.26.7.2`; advance Android `versionCode` to 39.
 - Install the desktop GUI dependency set in the independent quality audit so the complete regression suite can import and test the PySide6 UI.
 - Replace the privileged `workflow_run` dashboard trigger with a main-branch push trigger, wait for the matching build run, and scope write permissions to the dashboard job.
 - Keep publication blocked until all platform builds, tests, compatibility checks and security gates pass.
