@@ -1,5 +1,5 @@
-using System.Diagnostics;
-using System.Management;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace SystemMonitor.Windows;
@@ -14,6 +14,65 @@ internal static class Program
     }
 }
 
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+internal struct NativeSnapshot
+{
+    public uint StructSize;
+    public uint AbiVersion;
+    public ulong TotalMemoryBytes;
+    public ulong AvailableMemoryBytes;
+    public ulong UptimeMilliseconds;
+    public uint LogicalCpuCount;
+    public uint CpuUsageBasisPoints;
+    public uint Flags;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 24)] public string OperatingSystem;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)] public string Architecture;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string KernelRelease;
+}
+
+internal static class NativeHardware
+{
+    private static readonly object ExtractLock = new();
+
+    static NativeHardware()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(NativeHardware).Assembly, ResolveNativeLibrary);
+    }
+
+    private static IntPtr ResolveNativeLibrary(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+    {
+        if (!string.Equals(libraryName, "system_monitor_native", StringComparison.Ordinal))
+            return IntPtr.Zero;
+
+        lock (ExtractLock)
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "SystemMonitor", RuntimeInformation.ProcessArchitecture.ToString());
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, "system_monitor_native.dll");
+            if (!File.Exists(path))
+            {
+                using var resource = assembly.GetManifestResourceStream("SystemMonitor.Native.system_monitor_native.dll")
+                    ?? throw new DllNotFoundException("The native hardware library is not embedded in this executable.");
+                using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                resource.CopyTo(output);
+            }
+            return NativeLibrary.Load(path);
+        }
+    }
+
+    [DllImport("system_monitor_native", EntryPoint = "sm_get_snapshot", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int GetSnapshot(out NativeSnapshot snapshot, uint outputSize);
+
+    public static NativeSnapshot Read()
+    {
+        var size = (uint)Marshal.SizeOf<NativeSnapshot>();
+        var result = GetSnapshot(out var snapshot, size);
+        if (result != 0 || snapshot.AbiVersion != 1 || snapshot.StructSize != size)
+            throw new InvalidOperationException($"Native hardware API failed (status {result}).");
+        return snapshot;
+    }
+}
+
 internal sealed class MonitorForm : Form
 {
     private readonly Label metrics = new()
@@ -22,74 +81,55 @@ internal sealed class MonitorForm : Form
         Font = new System.Drawing.Font("Segoe UI", 12),
         Padding = new Padding(20)
     };
-    private readonly PerformanceCounter? cpu;
+    private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
 
     public MonitorForm()
     {
-        Text = "System Monitor v0.6.0";
+        Text = "System Monitor v0.6.3 · Native hardware";
         Width = 720;
-        Height = 560;
+        Height = 480;
         BackColor = System.Drawing.Color.FromArgb(18, 23, 34);
         ForeColor = System.Drawing.Color.White;
         metrics.ForeColor = ForeColor;
         Controls.Add(metrics);
-        try { cpu = new PerformanceCounter("Processor", "% Processor Time", "_Total"); }
-        catch (InvalidOperationException) { cpu = null; }
-        var timer = new System.Windows.Forms.Timer { Interval = 1500 };
         timer.Tick += (_, _) => RefreshMetrics();
-        Shown += (_, _) => { cpu?.NextValue(); RefreshMetrics(); timer.Start(); };
-        FormClosed += (_, _) => { timer.Stop(); cpu?.Dispose(); };
+        Shown += (_, _) => { RefreshMetrics(); timer.Start(); };
+        FormClosed += (_, _) => timer.Stop();
     }
 
     private void RefreshMetrics()
     {
-        var total = ReadMemory("TotalVisibleMemorySize");
-        var free = ReadMemory("FreePhysicalMemory");
-        var cpuValue = cpu?.NextValue();
-        var gpus = ReadGpuAdapters();
-        metrics.Text = "SYSTEM MONITOR v0.6.0\n\n" +
-            $"Windows: {Environment.OSVersion.VersionString}\n" +
-            $"Arquitetura: {System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\n" +
-            $"Processadores lógicos: {Environment.ProcessorCount}\n" +
-            $"CPU total: {(cpuValue.HasValue ? cpuValue.Value.ToString("F1") + "%" : "Indisponível")}\n" +
-            $"RAM física total: {FormatMemory(total)}\n" +
-            $"RAM física em uso: {FormatMemory(Math.Max(0, total - free))}\n\n" +
-            "GPU / adaptadores de vídeo:\n" + gpus;
-    }
-
-    private static string ReadGpuAdapters()
-    {
         try
         {
-            using var searcher = new ManagementObjectSearcher(
-                "SELECT Name, AdapterRAM, DriverVersion FROM Win32_VideoController");
-            var lines = new List<string>();
-            foreach (ManagementObject item in searcher.Get())
-            {
-                var name = Convert.ToString(item["Name"]) ?? "GPU desconhecida";
-                ulong bytes = 0;
-                try { bytes = Convert.ToUInt64(item["AdapterRAM"]); } catch (Exception) { }
-                var memory = bytes > 0 ? (bytes / 1024d / 1024d).ToString("F0") + " MB" : "Memória indisponível";
-                lines.Add($"• {name} — {memory}");
-            }
-            return lines.Count > 0 ? string.Join("\n", lines) :
-                "Adaptador não identificado pelo WMI";
+            var data = NativeHardware.Read();
+            var used = data.TotalMemoryBytes >= data.AvailableMemoryBytes
+                ? data.TotalMemoryBytes - data.AvailableMemoryBytes : 0UL;
+            var cpu = (data.Flags & 1U) != 0
+                ? $"{data.CpuUsageBasisPoints / 100.0:F2}%" : "Amostrando…";
+            var uptime = TimeSpan.FromMilliseconds(data.UptimeMilliseconds);
+            metrics.Text =
+                "SYSTEM MONITOR v0.6.3 — NATIVE ABI\n\n" +
+                $"Sistema: {data.OperatingSystem}\n" +
+                $"Arquitetura: {data.Architecture}\n" +
+                $"Kernel: {data.KernelRelease}\n" +
+                $"CPU: {cpu}\n" +
+                $"Núcleos lógicos: {data.LogicalCpuCount}\n" +
+                $"RAM total: {FormatBytes(data.TotalMemoryBytes)}\n" +
+                $"RAM em uso: {FormatBytes(used)}\n" +
+                $"RAM disponível: {FormatBytes(data.AvailableMemoryBytes)}\n" +
+                $"Tempo ligado: {(int)uptime.TotalDays} d {uptime.Hours} h {uptime.Minutes} min";
         }
-        catch (ManagementException) { return "Informações da GPU indisponíveis"; }
-    }
-
-    private static long ReadMemory(string property)
-    {
-        try
+        catch (DllNotFoundException)
         {
-            using var searcher = new ManagementObjectSearcher("SELECT " + property + " FROM Win32_OperatingSystem");
-            foreach (ManagementObject item in searcher.Get())
-                return Convert.ToInt64(item[property]) * 1024;
+            timer.Stop();
+            metrics.Text = "Biblioteca nativa system_monitor_native.dll não encontrada. A inicialização foi interrompida para não trocar silenciosamente para uma camada alternativa.";
         }
-        catch (ManagementException) { }
-        return 0;
+        catch (Exception error)
+        {
+            timer.Stop();
+            metrics.Text = "Falha na API nativa de hardware:\n" + error.Message;
+        }
     }
 
-    private static string FormatMemory(long bytes) =>
-        bytes <= 0 ? "Indisponível" : (bytes / 1024d / 1024d / 1024d).ToString("F2") + " GB";
+    private static string FormatBytes(ulong bytes) => $"{bytes / 1073741824.0:F2} GB";
 }
