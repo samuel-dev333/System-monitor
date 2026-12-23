@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.5
+
+- Correct the native desktop CI validation step so the full regression suite installs its PySide6 test dependency.
+- Remove the obsolete JavaScript audit step after eliminating the local web dashboard.
+- Advance Android versionCode to 32 and synchronize active release identifiers to 0.6.5.
+
 ## 0.6.4
 
 - Remove the local HTML/CSS/JavaScript dashboard and its Python HTTP server; no loopback listener or local browser UI remains.
