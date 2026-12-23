@@ -5,9 +5,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.0" />
-    <PackageReference Include="System.Management" Version="10.0.0" />
+    <EmbeddedResource Include="native\system_monitor_native.dll"
+                      LogicalName="SystemMonitor.Native.system_monitor_native.dll"
+                      Condition="Exists('native\system_monitor_native.dll')" />
   </ItemGroup>
 </Project>
