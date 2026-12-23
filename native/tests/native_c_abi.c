@@ -1,5 +1,7 @@
 #include "system_monitor_abi.h"
 
+#include <stddef.h>
+
 int main(void) {
     sm_system_snapshot snapshot = {0};
     if (sm_get_snapshot(&snapshot, (uint32_t)sizeof(snapshot)) != 0) return 1;

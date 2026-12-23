@@ -1,3 +1,10 @@
+## 0.6.10
+
+- Fix the native C ABI test compilation by including the standard definition of NULL.
+- Replace snprintf-based ABI text copying with an explicitly bounded copy that always null-terminates and removes compiler format-truncation warnings.
+- Keep the added ABI contract tests for null pointers, undersized output buffers, memory bounds and CPU percentage bounds.
+- Synchronize Android versionName to 0.6.10 and advance versionCode to 37; synchronize active release identifiers and documentation.
+
 ## 0.6.9
 
 - Fix Python branch-coverage collection by restricting measured sources to project modules, avoiding missing source files from PySide6/Shiboken internals; pin coverage to 7.18.0.
