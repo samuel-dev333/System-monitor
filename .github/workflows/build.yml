@@ -31,6 +31,7 @@ jobs:
         uses: aaryanrwt/athena@f6dbdd737821c1662b9738e8932f6a3c8d9efe69 # v1.4.3
         with:
           python-version: "3.13"
+          base: "${{ github.event.pull_request.base.sha || github.event.before || 'AUTO' }}"
           comment: "true"
           fail-on-breaking: "true"
 

@@ -1,3 +1,10 @@
+## 0.6.8
+
+- Install the native EGL, OpenGL and XKB runtime libraries required by PySide6 on Ubuntu runners before importing Qt or building the desktop executable.
+- Compare Athena against the actual previous push commit (or pull-request base SHA) instead of its automatic baseline, preserving fail-on-breaking checks while limiting analysis to the intended change range.
+- Synchronize Android versionName to 0.6.8 and advance versionCode to 35.
+- Synchronize active build, dashboard and release identifiers to 0.6.8.
+
 ## 0.6.7
 
 - Fix NuGet automatic dependency submission on Linux by enabling Windows targeting during .NET restore.
