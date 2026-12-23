@@ -5,37 +5,28 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
 
-🔴 **Latest build:** [Failure — run #209](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750)
+🟡 **Latest build:** [Queued — run #212](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103)
 
 - **Branch:** main
-- **Commit:** 59a631c
-- **Last update:** 2026-12-23T23:12:58Z
+- **Commit:** 3220f22
+- **Last update:** 2026-12-23T23:29:44Z
 
 | Job | Status | Details |
 |---|---|---|
-| 🟢 Detect infrastructure-as-code files for Prowler | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023950999) |
-| 🟢 Build and test native C++17 library | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951176) |
-| 🟢 Linux x86 32-bit DEB | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951187) |
-| 🟢 Linux x86_64 DEB and AppImage | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951253) |
-| 🟢 Windows x86 EXE | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951270) |
-| 🟢 PySide6 native desktop UI | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951308) |
-| 🟢 Linux arm64 DEB and AppImage | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951326) |
-| 🟢 Android universal APK | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951327) |
-| 🟢 Linux x86 32-bit AppImage | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951374) |
-| 🟢 Windows x86_64 EXE | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951388) |
-| 🟢 Validate Python and native desktop sources | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951396) |
-| 🟢 Athena breaking-change audit | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951445) |
-| 🟢 Windows arm64 EXE | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159023951520) |
-| ⚪ Prowler IaC security scan | skipped | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024054675) |
-| 🟢 CodeQL cpp analysis | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024307681) |
-| 🔴 Marketplace quality and security checks | failure | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024307692) |
-| 🟢 CodeQL csharp analysis | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024307745) |
-| 🟢 CodeQL python analysis | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024307764) |
-| 🟢 CodeQL java-kotlin analysis | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024307855) |
-| 🔴 Independent quality and security audit | failure | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024307902) |
-| 🟢 ChromeOS compatibility checks (Android and Linux) | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159024888724) |
-| 🟢 Independent compatibility validation | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159025303838) |
-| ⚪ Prepare, verify and publish GitHub Release | skipped | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159026259086) |
+| 🟡 Validate Python and native desktop sources | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789167) |
+| 🟡 Build and test native C++17 library | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789428) |
+| 🟡 Athena breaking-change audit | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789461) |
+| 🟢 Detect infrastructure-as-code files for Prowler | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789525) |
+| 🟡 Android universal APK | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789562) |
+| 🟡 Linux x86_64 DEB and AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789565) |
+| 🟡 PySide6 native desktop UI | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789567) |
+| 🟡 Windows x86_64 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789576) |
+| 🟡 Windows x86 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789639) |
+| 🟡 Windows arm64 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789662) |
+| 🟡 Linux arm64 DEB and AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789722) |
+| 🟡 Linux x86 32-bit AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789816) |
+| 🟡 Linux x86 32-bit DEB | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035789878) |
+| ⚪ Prowler IaC security scan | skipped | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51463818103/job/159035897060) |
 
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
