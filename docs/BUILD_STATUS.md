@@ -1,4 +1,12 @@
-# Build status — v0.5.16
+# Build status — v0.6.0
+
+## v0.6.0 validation status
+
+- Project version metadata and active release artifact labels are being synchronized to `0.6.0`.
+- Android `versionCode` advances to `27`; it remains monotonic even though the public version name changes to `0.6.0`.
+- Python CPU aggregate and per-core readings now share one sampling interval.
+- CI and device-level validation are pending for this branch. Do not treat this version as verified or published until all required checks pass.
+
 
 ## v0.5.13 run diagnosis
 
