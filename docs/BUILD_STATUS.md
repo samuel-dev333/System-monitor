@@ -1,8 +1,8 @@
-# Build status — v0.6.5
+# Build status — v0.6.6
 
 ## v0.6.5 implementation status
 
-- Android versionCode is 32; versionName is 0.6.5.
+- Android versionCode is 33; versionName is 0.6.6.
 - Removed the local HTML/CSS/JavaScript dashboard and Python HTTP server. The application no longer binds to 127.0.0.1 or port 8765.
 - Preserved the shared Python system-metrics layer and native PySide6 desktop application.
 - Linux x86_64 and ARM64 package definitions target the PySide6 desktop entry point. Linux x86 32-bit remains a terminal-based Python monitor.

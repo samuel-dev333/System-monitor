@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.6
+
+- Fix the invalid duplicate `runner` and `build_mode` YAML keys in the CodeQL Python matrix that prevented GitHub Actions from creating jobs.
+- Synchronize the multiplatform workflow, Android versionName, release identifiers and metadata to 0.6.6.
+- Advance Android versionCode to 33.
+- Keep the universal APK build gated by native ABI verification and the full compatibility/security pipeline.
+
 ## 0.6.5
 
 - Correct the native desktop CI validation step so the full regression suite installs its PySide6 test dependency.
