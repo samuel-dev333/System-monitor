@@ -1,0 +1,132 @@
+name: System Monitor Dashboard
+
+on:
+  workflow_run:
+    workflows:
+      - "System Monitor v0.6.6 builds (Android, Linux, Windows, ChromeOS)"
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Optional GitHub Actions build run ID (blank = latest main build)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: system-monitor-dashboard-main
+  cancel-in-progress: false
+
+jobs:
+  update-readme-dashboard:
+    name: Update README build dashboard
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${ github.event.repository.default_branch }}
+          persist-credentials: true
+
+      - name: Resolve build run and collect job results
+        env:
+          GH_TOKEN: ${ github.token }}
+          EVENT_RUN_ID: ${ github.event.workflow_run.id || inputs.run_id }}
+          REPOSITORY: ${ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_ID="$EVENT_RUN_ID"
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/build.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].id')"
+          fi
+          if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+            echo "No build run was found for main." >&2
+            exit 1
+          fi
+          gh api "repos/$REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/build-run.json"
+          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs" \
+            --jq '.jobs[] | [.name, (.conclusion // .status), .html_url] | @tsv' \
+            > "$RUNNER_TEMP/build-jobs.tsv"
+
+      - name: Render the README dashboard
+        env:
+          RUN_JSON: ${ runner.temp }}/build-run.json
+          JOBS_TSV: ${ runner.temp }}/build-jobs.tsv
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          run = json.loads(Path(os.environ["RUN_JSON"]).read_text(encoding="utf-8"))
+          jobs = []
+          for line in Path(os.environ["JOBS_TSV"]).read_text(encoding="utf-8").splitlines():
+              parts = line.split("\t")
+              if len(parts) != 3:
+                  continue
+              name, conclusion, url = parts
+              status = conclusion.lower()
+              icon = {"success": "🟢", "failure": "🔴", "cancelled": "⚪",
+                      "skipped": "⚪", "in_progress": "🟡", "queued": "🟡",
+                      "waiting": "🟡", "pending": "🟡"}.get(status, "⚪")
+              jobs.append(f"| {icon} {name.replace('|', '/')} | {status.replace('_', ' ')} | [Open job]({url}) |")
+
+          conclusion = (run.get("conclusion") or run.get("status") or "unknown").lower()
+          icon = "🟢" if conclusion == "success" else "🔴" if conclusion == "failure" else "🟡"
+          sha = (run.get("head_sha") or "")[:7]
+          branch = run.get("head_branch") or "unknown"
+          url = run.get("html_url") or ""
+          number = run.get("run_number", "—")
+          updated = run.get("updated_at") or run.get("created_at") or "unknown"
+          lines = [
+              "<!-- SYSTEM-MONITOR-DASHBOARD:START -->",
+              "## GitHub Actions dashboard",
+              "",
+              f"{icon} **Latest build:** [{conclusion.replace('_', ' ').title()} — run #{number}]({url})",
+              "",
+              f"- **Branch:** {branch}",
+              f"- **Commit:** {sha}",
+              f"- **Last update:** {updated}",
+              "",
+              "| Job | Status | Details |",
+              "|---|---|---|",
+          ]
+          lines.extend(jobs or ["| No job data returned | unknown | — |"])
+          lines.extend(["", "<!-- SYSTEM-MONITOR-DASHBOARD:END -->"])
+          block = "\n".join(lines)
+
+          path = Path("README.md")
+          readme = path.read_text(encoding="utf-8")
+          start, end = "<!-- SYSTEM-MONITOR-DASHBOARD:START -->", "<!-- SYSTEM-MONITOR-DASHBOARD:END -->"
+          if start in readme and end in readme:
+              before, rest = readme.split(start, 1)
+              _, after = rest.split(end, 1)
+              readme = before + block + after
+          else:
+              anchor = "\n## Stable build toolchain"
+              if anchor not in readme:
+                  raise SystemExit("README insertion anchor not found; refusing to rewrite unknown layout.")
+              readme = readme.replace(anchor, "\n" + block + "\n" + anchor, 1)
+          path.write_text(readme, encoding="utf-8")
+          PY
+
+      - name: Commit dashboard only when it changed
+        env:
+          DEFAULT_BRANCH: ${ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- README.md; then
+            echo "README dashboard is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs(dashboard): refresh build status [skip ci]"
+          git push origin "HEAD:$DEFAULT_BRANCH"
