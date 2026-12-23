@@ -1,3 +1,13 @@
+## 0.6.9
+
+- Fix Python branch-coverage collection by restricting measured sources to project modules, avoiding missing source files from PySide6/Shiboken internals; pin coverage to 7.18.0.
+- Pin tested Python runtime dependencies to stable releases: psutil 7.2.2, PyInstaller 6.22.3, WMI 1.5.1 and PySide6 6.12.1.
+- Replace moving AppImage continuous-build downloads with immutable stable appimagetool 1.9.1 and type2-runtime 20251108 assets, verifying published SHA-256 digests before packaging.
+- Move Android compile/target SDK to stable API 37; keep Android 18/API 38 beta out of the build.
+- Declare the overlay permission used by the Game Booster and remove permission prompts and manifest entries for location, nearby Wi-Fi and body-sensor access that were not connected to data collection.
+- Synchronize Android versionName to 0.6.9 and advance versionCode to 36; update visible Android and Windows version labels.
+- Synchronize active build, dashboard, AppStream and documentation identifiers to 0.6.9.
+
 ## 0.6.8
 
 - Install the native EGL, OpenGL and XKB runtime libraries required by PySide6 on Ubuntu runners before importing Qt or building the desktop executable.

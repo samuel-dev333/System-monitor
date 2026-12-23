@@ -50,7 +50,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.6.3"
+            text = "SYSTEM MONITOR 0.6.9"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -94,9 +94,6 @@ class MainActivity : Activity() {
                 refreshInfo()
             }
         }
-        addAction("Solicitar localização") { requestPermissionsCompat(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), 100) }
-        addAction("Solicitar dispositivos Wi-Fi próximos") { requestNearbyWifi() }
-        addAction("Solicitar sensores corporais") { requestBodySensors() }
         addAction("Testar vibração") { vibrate() }
         addAction("Abrir seletor seguro de arquivos") { openDocumentPicker() }
         addAction("Abrir otimização de bateria") { openBatterySettings() }
@@ -227,15 +224,6 @@ class MainActivity : Activity() {
         if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), code) else refreshInfo()
     }
 
-    private fun requestNearbyWifi() {
-        if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES), 101)
-        else refreshInfo()
-    }
-
-    private fun requestBodySensors() {
-        if (Build.VERSION.SDK_INT >= 20) requestPermissionsCompat(arrayOf(Manifest.permission.BODY_SENSORS), 102)
-    }
-
     private fun vibrate() {
         if (Build.VERSION.SDK_INT >= 31) {
             val manager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -292,12 +280,12 @@ class MainActivity : Activity() {
         val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memory = ActivityManager.MemoryInfo().also { activityManager.getMemoryInfo(it) }
-        val locationGranted = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
-        val nearbyGranted = Build.VERSION.SDK_INT < 33 || has(Manifest.permission.NEARBY_WIFI_DEVICES)
-        val wifiState = if (locationGranted || nearbyGranted) {
+        val wifiState = try {
             @Suppress("DEPRECATION")
             if (wifi.isWifiEnabled) "Ligado" else "Desligado"
-        } else "Permissão necessária para detalhes"
+        } catch (_: SecurityException) {
+            "Indisponível"
+        }
         val sensors = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val bodySensor = sensors.getDefaultSensor(Sensor.TYPE_HEART_RATE) != null
         val ir = packageManager.hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)
@@ -341,11 +329,8 @@ class MainActivity : Activity() {
             Sensores detectados: $sensorCount
             Tráfego acumulado: $traffic
             Wi-Fi: $wifiState
-            Localização: ${if (locationGranted) "Autorizada" else "Não autorizada"}
-            Wi-Fi próximo: ${if (nearbyGranted) "Autorizado/dispensado" else "Não autorizado"}
             Sensor cardíaco: ${if (bodySensor) "Hardware presente" else "Não detectado"}
             Infravermelho: ${if (ir) "Hardware presente" else "Não detectado"}
-            Sensores corporais: ${if (has(Manifest.permission.BODY_SENSORS)) "Autorizados" else "Não autorizados"}
             Otimização de bateria ignorada: $batteryExempt
             WakeLock: ${wakeLock?.isHeld == true}
             Install Referrer: $installReferrerText
@@ -353,8 +338,6 @@ class MainActivity : Activity() {
             Shizuku/root: integração não ativada nesta versão
         """.trimIndent()
     }
-
-    private fun has(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun readInstallReferrer() {
         val client = InstallReferrerClient.newBuilder(this).build()

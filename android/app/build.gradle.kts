@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace = "dev.samuel.systemmonitor"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.samuel.systemmonitor"
         minSdk = 23
-        targetSdk = 36
-        versionCode = 35
-        versionName = "0.6.8"
+        targetSdk = 37
+        versionCode = 36
+        versionName = "0.6.9"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
     }
 

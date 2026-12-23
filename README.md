@@ -1,4 +1,4 @@
-# System Monitor — v0.6.8
+# System Monitor — v0.6.9
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
 
@@ -36,7 +36,7 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
-## Stable build toolchain (December 16, 2026)
+## Stable build toolchain (December 23, 2026)
 
 | Tool | Version / channel |
 |---|---|
@@ -44,11 +44,12 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 | Gradle | 9.9.4 stable |
 | Android built-in Kotlin | AGP-managed Kotlin support; no separate kotlin-android plugin |
 | JDK | 17 (AGP 9.5 documented baseline) |
-| Android SDK | compile/target 36, min 23 |
+| Android SDK | compile/target 37 (stable), min 23 |
 | .NET SDK | latest stable .NET 10 LTS servicing release |
-| Node.js | 26 LTS |
+| GitHub Actions runtime | Node.js 24 (action-managed; no standalone Node app runtime) |
 | Python | 3.15.3 stable |
-| CMake | 4.5.1 stable |
+| CMake | 4.5.1 stable (desktop); 3.31.6 Android SDK CMake |
+| AppImage tooling | appimagetool 1.9.1 + type2-runtime 20251108 (stable, SHA-256 verified) |
 | GitHub Actions | current stable major action releases |
 
 The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 as its documented baseline. AGP 9.x includes built-in Kotlin support, so the old `org.jetbrains.kotlin.android` plugin has been removed from the Android module. Kotlin 2.5.0 is not pinned separately because its published compatibility range does not include AGP 9.5.x; the Android build uses AGP's supported integrated Kotlin configuration.
@@ -117,7 +118,7 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.6.8)
+## Release Engineering and publication gates (v0.6.9)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
