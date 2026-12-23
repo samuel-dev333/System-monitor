@@ -1,3 +1,9 @@
+## 0.6.11
+
+- Keep Android compileSdk/targetSdk at API 36 because the GitHub runner's SDK Manager does not currently expose the API 37 platform package; do not substitute the Android 18/API 38 beta.
+- Advance Android versionCode to 38 and synchronize versionName, platform artifact labels and visible app versions to 0.6.11.
+- Retain the 0.6.10 native ABI compile fix and the source-scoped Python coverage correction while the full matrix is revalidated.
+
 ## 0.6.10
 
 - Fix the native C ABI test compilation by including the standard definition of NULL.

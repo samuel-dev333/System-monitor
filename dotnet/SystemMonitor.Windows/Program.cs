@@ -85,7 +85,7 @@ internal sealed class MonitorForm : Form
 
     public MonitorForm()
     {
-        Text = "System Monitor v0.6.10 · Native hardware";
+        Text = "System Monitor v0.6.11 · Native hardware";
         Width = 720;
         Height = 480;
         BackColor = System.Drawing.Color.FromArgb(18, 23, 34);
@@ -108,7 +108,7 @@ internal sealed class MonitorForm : Form
                 ? $"{data.CpuUsageBasisPoints / 100.0:F2}%" : "Amostrando…";
             var uptime = TimeSpan.FromMilliseconds(data.UptimeMilliseconds);
             metrics.Text =
-                "SYSTEM MONITOR v0.6.10 — NATIVE ABI\n\n" +
+                "SYSTEM MONITOR v0.6.11 — NATIVE ABI\n\n" +
                 $"Sistema: {data.OperatingSystem}\n" +
                 $"Arquitetura: {data.Architecture}\n" +
                 $"Kernel: {data.KernelRelease}\n" +

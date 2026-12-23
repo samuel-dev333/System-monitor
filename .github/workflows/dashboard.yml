@@ -3,7 +3,7 @@ name: System Monitor Dashboard
 on:
   workflow_run:
     workflows:
-      - "System Monitor v0.6.10 builds (Android, Linux, Windows, ChromeOS)"
+      - "System Monitor v0.6.11 builds (Android, Linux, Windows, ChromeOS)"
     types: [completed]
     branches: [main]
   workflow_dispatch:
