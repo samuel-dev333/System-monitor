@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3
+
+- Fix compatibility and release artifact validation by excluding the separately uploaded source SBOM using its actual *-source-sbom artifact name.
+- Add a versioned C-compatible native hardware ABI implemented in C and wrapped by the C++17 facade.
+- Read CPU utilization, logical processor count, physical memory, uptime and platform identity through native Windows APIs or Linux/Android kernel interfaces.
+- Connect Android JNI and Windows C# P/Invoke directly to the same native ABI; embed the architecture-matched Windows native library in each single-file EXE.
+- Add C and C++ ABI smoke tests and advance Android versionCode to 30.
+
 ## 0.6.2
 
 - Build the Android APK as one universal package containing native C++ libraries for `x86`, `x86_64`, `armeabi-v7a` and `arm64-v8a` (ARM64).
