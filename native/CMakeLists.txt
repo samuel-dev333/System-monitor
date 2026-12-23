@@ -1,10 +1,15 @@
 cmake_minimum_required(VERSION 3.20)
-project(SystemMonitorNative LANGUAGES CXX)
+project(SystemMonitorNative LANGUAGES C CXX)
 
-add_library(system_monitor_native STATIC src/system_info.cpp)
+add_library(system_monitor_native SHARED
+  src/system_monitor_abi.c
+  src/system_info.cpp
+)
 target_include_directories(system_monitor_native PUBLIC include)
-target_compile_features(system_monitor_native PUBLIC cxx_std_17)
+target_compile_features(system_monitor_native PUBLIC c_std_11 cxx_std_17)
+target_compile_definitions(system_monitor_native PRIVATE SYSTEM_MONITOR_NATIVE_BUILD)
 set_target_properties(system_monitor_native PROPERTIES
+  C_EXTENSIONS OFF
   CXX_EXTENSIONS OFF
   POSITION_INDEPENDENT_CODE ON
 )
