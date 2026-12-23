@@ -50,7 +50,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 0.6.0"
+            text = "SYSTEM MONITOR 0.6.2"
             textSize = 24f
             setTextColor(Color.WHITE)
         })
@@ -302,6 +302,7 @@ class MainActivity : Activity() {
         val bodySensor = sensors.getDefaultSensor(Sensor.TYPE_HEART_RATE) != null
         val ir = packageManager.hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)
         val batteryExempt = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
+        val nativeInfo = try { NativeBridge.getNativeSystemInfo() } catch (error: LinkageError) { "Indisponível (${error.javaClass.simpleName})" }
         val totalMb = memory.totalMem / (1024 * 1024)
         val availableMb = memory.availMem / (1024 * 1024)
         val usedMb = totalMb - availableMb
@@ -328,6 +329,7 @@ class MainActivity : Activity() {
             Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
             Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
             Arquitetura: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
+            Biblioteca nativa C++: $nativeInfo
             Núcleos lógicos: ${Runtime.getRuntime().availableProcessors()}
             RAM: ${usedMb} MB usados / ${totalMb} MB ($ramPercent%)
             Armazenamento interno: $storageSummary

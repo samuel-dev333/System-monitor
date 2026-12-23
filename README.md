@@ -1,4 +1,4 @@
-# System Monitor — v0.6.1
+# System Monitor — v0.6.2
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
 
@@ -18,6 +18,17 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin
 | GitHub Actions | current stable major action releases |
 
 The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 as its documented baseline. AGP 9.x includes built-in Kotlin support, so the old `org.jetbrains.kotlin.android` plugin has been removed from the Android module. Kotlin 2.5.0 is not pinned separately because its published compatibility range does not include AGP 9.5.x; the Android build uses AGP's supported integrated Kotlin configuration.
+
+## Release architecture matrix
+
+| Platform | Separate deliverables |
+|---|---|
+| Android / ChromeOS Android apps | One universal APK with `x86`, `x86_64`, `armeabi-v7a` and `arm64-v8a` native libraries. ARM64 is the `arm64-v8a` ABI. |
+| Windows | Separate EXEs for `x86`, `x86_64` and `ARM64`. |
+| Linux DEB | Separate packages for `x86` (`i386`), `x86_64` (`amd64`) and `ARM64` (`arm64`). |
+| Linux AppImage | Separate images for `x86`, `x86_64` and `ARM64`. |
+
+Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own GitHub Actions artifact and release asset. The Android APK is the only universal multi-ABI package. ChromeOS Android support reuses that same APK; Crostini packages remain separate Linux deliverables.
 
 ## Platform projects
 
@@ -76,7 +87,7 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.6.1)
+## Release Engineering and publication gates (v0.6.2)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 

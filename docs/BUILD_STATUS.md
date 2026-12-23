@@ -1,13 +1,13 @@
-# Build status — v0.6.1
+# Build status — v0.6.2
 
-## v0.6.1 validation status
+## v0.6.2 validation status
 
-- Synchronize active application, Android, AppStream, documentation and CI artifact identifiers to `0.6.1`.
-- Android `versionCode` advances monotonically to `28`; `versionName` is `0.6.1`.
-- Pin Athena to its verified full commit SHA in both workflows.
-- Restrict `pull-requests: write` to the Athena audit job in `athena.yml`.
-- Disable Grype's shared database cache to avoid concurrent cache reservation conflicts.
-- Keep CodeQL manual build mode for compiled C++, C# and Kotlin/Java targets; overlay fallback warnings are informational.
+- Android `versionCode` advances monotonically to `29`; `versionName` is `0.6.2`.
+- One universal APK includes the native C++ JNI library for `x86`, `x86_64`, `armeabi-v7a` and `arm64-v8a` (ARM64).
+- Windows EXEs are individual outputs for `x86`, `x86_64` and `ARM64`.
+- Linux DEB and AppImage packages are individual outputs for `x86`, `x86_64` and `ARM64`.
+- The independent validator checks every Android ABI and uses a ZIP parser instead of a pipe that caused SIGPIPE under `pipefail`.
+- CodeQL remains in `manual` build mode for C++, C# and Kotlin/Java. The overlay fallback notices are informational; the corresponding analyses passed in the previous run.
 - CI and device-level validation are pending. Do not treat this version as verified or published until all required checks pass.
 
 

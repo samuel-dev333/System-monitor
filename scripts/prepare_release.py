@@ -8,11 +8,11 @@ def expected_assets(version: str) -> list[str]:
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError(f"Invalid semantic version: {version}")
     return [
-        f"System-monitor-v{version}.apk", f"System-monitor-v{version}-x64.exe",
+        f"System-monitor-v{version}.apk", f"System-monitor-v{version}-x86_64.exe",
         f"System-monitor-v{version}-x86.exe", f"System-monitor-v{version}-arm64.exe",
-        f"System-monitor-v{version}-amd64.deb", f"System-monitor-v{version}-x86_64.AppImage",
+        f"System-monitor-v{version}-x86_64.deb", f"System-monitor-v{version}-x86_64.AppImage",
         f"System-monitor-v{version}-arm64.deb", f"System-monitor-v{version}-arm64.AppImage",
-        f"System-monitor-v{version}-i386.deb", f"System-monitor-v{version}-i686.AppImage",
+        f"System-monitor-v{version}-x86.deb", f"System-monitor-v{version}-x86.AppImage",
     ]
 
 def sha256_file(path: Path) -> str:

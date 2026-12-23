@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.2
+
+- Build the Android APK as one universal package containing native C++ libraries for `x86`, `x86_64`, `armeabi-v7a` and `arm64-v8a` (ARM64).
+- Use the stable Android NDK r30 and connect the native C++ system metadata library to the Android app through JNI.
+- Keep Windows EXEs as separate `x86`, `x86_64` and `ARM64` artifacts.
+- Publish Linux DEB and AppImage packages as separate artifacts for `x86`, `x86_64` and `ARM64`.
+- Fix the compatibility validator's `unzip | grep -q` pipefail/SIGPIPE failure by validating APK contents with a ZIP-based Python checker.
+- Preserve CodeQL manual build mode; overlay database fallback messages are informational and the analyses completed successfully.
+
 ## 0.6.1
 
 - Pin the Athena GitHub Action to its verified full commit SHA in both workflows.
