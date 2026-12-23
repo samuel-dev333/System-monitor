@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1
+
+- Pin the Athena GitHub Action to its verified full commit SHA in both workflows.
+- Scope `pull-requests: write` to the Athena audit job instead of granting it workflow-wide.
+- Disable Grype's shared database cache in the Marketplace scan to avoid concurrent cache-reservation conflicts.
+- Preserve CodeQL manual build mode for C++, C# and Kotlin/Java; overlay fallback messages remain informational.
+- Advance Android `versionCode` to `28` and synchronize the application version to `0.6.1`.
+
 ## 0.6.0
 
 - Synchronize Android, Windows, Linux, web dashboard, AppStream, documentation and GitHub Actions release identifiers to `0.6.0`.
