@@ -1,3 +1,10 @@
+## 0.6.7
+
+- Fix NuGet automatic dependency submission on Linux by enabling Windows targeting during .NET restore.
+- Set Android versionName to 0.6.7 and advance versionCode to 34.
+- Synchronize active build, dashboard and release identifiers to 0.6.7.
+- Keep workflow token permissions least-privilege; the GitHub-managed NuGet submission workflow has its own permissions.
+
 # Changelog
 
 ## 0.6.6
