@@ -66,9 +66,9 @@ The Android manifest declares touch input optional and the main activity resizab
 
 The Windows Forms app targets .NET 10 LTS. The Build workflow installs the latest stable servicing SDK from the .NET 10 channel, then builds and publishes the app.
 
-## Native C++
+## Native hardware ABI
 
-The Build workflow installs CMake 4.5.1, configures the C++17 project with Ninja, compiles it and runs CTest. The native library is not yet connected to Android through JNI.
+The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) implemented in C and wrapped by the C++17 facade. It reads CPU utilization, logical processor count, RAM, uptime and platform identity through read-only OS/kernel interfaces (`/proc` and `sysinfo` on Linux and Android; Windows system APIs on Windows). Android calls the same implementation through JNI. Windows C# calls the exported ABI through `DllImport`/`P/Invoke`; the architecture-matched native DLL is embedded in each single-file EXE. There is no project-specific data translator between C, C++ and C#. Kernel drivers and OS permissions remain the hardware access boundary. GPU telemetry is not claimed by this ABI yet.
 
 ## Optional Termux integration
 
