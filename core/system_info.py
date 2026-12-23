@@ -1,4 +1,4 @@
-"""Cross-platform system metrics used by the local dashboard."""
+"""Cross-platform system metrics shared by native desktop and CLI applications."""
 import json
 import platform
 import subprocess

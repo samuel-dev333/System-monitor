@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.4
+
+- Remove the local HTML/CSS/JavaScript dashboard and its Python HTTP server; no loopback listener or local browser UI remains.
+- Preserve the shared Python system-metrics layer and native PySide6 desktop interface.
+- Build Linux x86_64 and ARM64 packages from the native PySide6 application; keep 32-bit x86 packages as terminal-based Python monitor builds.
+- Keep compiler, SDK, package-manager and build-tool download sources required by GitHub Actions.
+- Advance Android versionCode to 31 and synchronize active release identifiers to 0.6.4.
+
 ## 0.6.3
 
 - Fix compatibility and release artifact validation by excluding the separately uploaded source SBOM using its actual *-source-sbom artifact name.

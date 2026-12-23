@@ -1,14 +1,14 @@
-# Build status — v0.6.3
+# Build status — v0.6.4
 
-## v0.6.3 validation status
+## v0.6.4 implementation status
 
-- Android versionCode advances to 30; versionName is 0.6.3.
-- The independent compatibility validator excludes the separately uploaded source SBOM artifact by its actual *-source-sbom artifact name; the release staging job applies the same exclusion before enforcing the ten-package set.
-- The shared native hardware API is a versioned C ABI implemented in C, wrapped by C++17, called by Android through JNI and by Windows C# through P/Invoke.
-- The native snapshot exposes CPU utilization, logical CPU count, RAM, uptime and OS/architecture/kernel identity using read-only operating-system/kernel interfaces.
-- C and C++ ABI smoke tests are included. CI and physical-device validation are pending; do not treat this version as verified or published until all required checks pass.
+- Android versionCode is 31; versionName is 0.6.4.
+- Removed the local HTML/CSS/JavaScript dashboard and Python HTTP server. The application no longer binds to 127.0.0.1 or port 8765.
+- Preserved the shared Python system-metrics layer and native PySide6 desktop application.
+- Linux x86_64 and ARM64 package definitions target the PySide6 desktop entry point. Linux x86 32-bit remains a terminal-based Python monitor.
+- Compiler, SDK, package-manager and build-tool download sources in GitHub Actions are intentionally retained.
+- CI, package compatibility and physical-device validation for v0.6.4 are pending. Do not treat this version as verified or published until all required checks pass.
 
 ## Verification policy
 
-The Linux native ABI tests can validate the C and C++ interfaces in CI. Android NDK and Windows architecture-specific native builds must pass on GitHub Actions before release. Runtime checks on the Moto E6 Play and representative Windows/Linux devices remain separate from compile-time validation.
-
+Linux native ABI tests validate the C and C++ interfaces in CI. Android NDK and Windows architecture-specific native builds must pass on GitHub Actions before release. Runtime checks on physical Android, Windows and Linux devices remain separate from compile-time validation.

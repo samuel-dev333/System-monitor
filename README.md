@@ -1,6 +1,6 @@
-# System Monitor — v0.6.3
+# System Monitor — v0.6.4
 
-System-monitoring project for Android, Linux, Windows and ChromeOS, using Kotlin, C#/.NET, C/C++, Python, Shell and a shared web dashboard.
+System-monitoring project for Android, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
 
 ## Stable build toolchain (December 16, 2026)
 
@@ -28,7 +28,7 @@ The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 
 | Linux DEB | Separate packages for `x86` (`i386`), `x86_64` (`amd64`) and `ARM64` (`arm64`). |
 | Linux AppImage | Separate images for `x86`, `x86_64` and `ARM64`. |
 
-Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own GitHub Actions artifact and release asset. The Android APK is the only universal multi-ABI package. ChromeOS Android support reuses that same APK; Crostini packages remain separate Linux deliverables.
+Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own GitHub Actions artifact and release asset. Linux x86_64 and ARM64 packages launch the native PySide6 desktop UI; 32-bit x86 packages provide the terminal monitor. The Android APK is the only universal multi-ABI package. ChromeOS Android support reuses that same APK; Crostini packages remain separate Linux deliverables.
 
 ## Platform projects
 
@@ -39,18 +39,14 @@ Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own Git
 | ChromeOS | Android APK on ChromeOS devices with Android app support; x86_64/ARM64 Linux packages through the ChromeOS Linux development environment (Crostini) |
 | `native/` | Shared C++17 system metadata library and smoke test |
 | `core/` | Python system metrics API |
-| `main.py`, `index.html`, `style.css`, `app.js` | Local web dashboard and HTTP service |
+| `desktop/` | Native PySide6 desktop interface for Linux x86_64 and ARM64 |
+| `system_info.py` | Terminal-based Python monitor for Linux x86 32-bit and CLI use |
 | `tests/` | Python unit tests |
 | `.github/workflows/build.yml` | Multiplatform build pipeline |
 
-## Local Python dashboard
+## Native Python desktop interface
 
-```sh
-python -m pip install -r requirements.txt
-python main.py
-```
-
-Open http://127.0.0.1:8765 on the same device. The service binds to loopback only.
+Linux x86_64 and ARM64 desktop packages use the native PySide6 interface. Run it from source with `python -m pip install -r requirements.txt -r requirements-desktop.txt` followed by `python -m desktop.main`. Linux x86 32-bit keeps a terminal-based monitor; run `python system_info.py` to stream metrics as JSON. The project no longer includes a local web dashboard, HTTP server, browser UI, or loopback listener.
 
 ## Android
 
@@ -87,11 +83,11 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.6.3)
+## Release Engineering and publication gates (v0.6.4)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
-Mandatory gates include all platform builds, native C++ tests, Python/JavaScript/Shell/XML checks, regression tests, Super-Linter workflow/YAML validation, Semgrep security-pattern analysis, TruffleHog, OSV-Scanner, Anchore Syft/Grype SBOM and vulnerability checks, zizmor, CodeQL, conditional Prowler IaC scanning, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Python branch coverage is generated from unit tests and uploaded to Codecov through OIDC on eligible non-fork runs. Any failed, skipped, cancelled or inconclusive required job blocks publication.
+Mandatory gates include all platform builds, native C++ tests, Python/Shell/XML checks, regression tests, Super-Linter workflow/YAML validation, Semgrep security-pattern analysis, TruffleHog, OSV-Scanner, Anchore Syft/Grype SBOM and vulnerability checks, zizmor, CodeQL, conditional Prowler IaC scanning, dependency vulnerability audit, AppStream validation, APK/package integrity, and exact Windows PE/Linux ELF architecture checks. Python branch coverage is generated from unit tests and uploaded to Codecov through OIDC on eligible non-fork runs. Any failed, skipped, cancelled or inconclusive required job blocks publication.
 
 Release assets include platform packages, SHA256SUMS, a JSON release manifest, a validation report and a CycloneDX SBOM for Python requirements. Anchore also publishes a separate CycloneDX source-tree SBOM as a workflow artifact; it is not a complete inventory of hosted runners, SDKs or platform runtimes. GitHub build-provenance attestations are generated for uploaded assets. The SBOM currently covers Python dependencies, not every operating-system or Android SDK component.
 
