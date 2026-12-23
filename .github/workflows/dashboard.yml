@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   update-readme-dashboard:
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'docs(dashboard): refresh build status')
+    if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, 'docs(dashboard): refresh build status') == false }}
     name: Update README build dashboard
     runs-on: ubuntu-26.04
     permissions:
@@ -36,7 +36,7 @@ jobs:
       - name: Resolve build run and collect job results
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT_RUN_ID: ${{ inputs.run_id }}
+          EVENT_RUN_ID: ${{ github.event.inputs.run_id }}
           REPOSITORY: ${{ github.repository }}
           TARGET_SHA: ${{ github.sha }}
           EVENT_NAME: ${{ github.event_name }}
