@@ -1,11 +1,14 @@
-# Build status — v0.6.0
+# Build status — v0.6.1
 
-## v0.6.0 validation status
+## v0.6.1 validation status
 
-- Project version metadata and active release artifact labels are being synchronized to `0.6.0`.
-- Android `versionCode` advances to `27`; it remains monotonic even though the public version name changes to `0.6.0`.
-- Python CPU aggregate and per-core readings now share one sampling interval.
-- CI and device-level validation are pending for this branch. Do not treat this version as verified or published until all required checks pass.
+- Synchronize active application, Android, AppStream, documentation and CI artifact identifiers to `0.6.1`.
+- Android `versionCode` advances monotonically to `28`; `versionName` is `0.6.1`.
+- Pin Athena to its verified full commit SHA in both workflows.
+- Restrict `pull-requests: write` to the Athena audit job in `athena.yml`.
+- Disable Grype's shared database cache to avoid concurrent cache reservation conflicts.
+- Keep CodeQL manual build mode for compiled C++, C# and Kotlin/Java targets; overlay fallback warnings are informational.
+- CI and device-level validation are pending. Do not treat this version as verified or published until all required checks pass.
 
 
 ## v0.5.13 run diagnosis
