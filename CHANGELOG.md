@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Synchronize Android, Windows, Linux, web dashboard, AppStream, documentation and GitHub Actions release identifiers to `0.6.0`.
+- Advance Android `versionCode` to `27` while setting `versionName` to `0.6.0`.
+- Collect aggregate and per-core CPU utilization from one shared sampling interval, avoiding separate waits and inconsistent readings.
+- Add regression coverage for the single-sample CPU metrics path.
+- Preserve existing platform targets, architecture checks, security scans and release publication gates.
+
 ## 0.5.16
 
 - Exclude the CycloneDX source SBOM from the installer-only compatibility artifact set, preserving the exact ten-package validation.
