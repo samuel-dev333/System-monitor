@@ -1,0 +1,2 @@
+# Native desktop GUI dependencies; separate to preserve 32-bit CLI packaging.
+PySide6==6.12.1
