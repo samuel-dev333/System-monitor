@@ -9,19 +9,23 @@ import psutil
 _cpu_previous = None
 
 
-def read_cpu():
+def read_cpu_metrics():
+    """Read aggregate and per-core CPU utilization in one sampling window."""
     try:
-        return psutil.cpu_percent(interval=0.15)
+        values = [round(value, 1) for value in psutil.cpu_percent(interval=0.15, percpu=True)]
     except (OSError, RuntimeError):
-        return None
+        return None, []
+    if not values:
+        return None, []
+    return round(sum(values) / len(values), 1), values
+
+
+def read_cpu():
+    return read_cpu_metrics()[0]
 
 
 def read_cpu_per_core():
-    try:
-        values = psutil.cpu_percent(interval=0.15, percpu=True)
-        return [round(value, 1) for value in values]
-    except (OSError, RuntimeError):
-        return []
+    return read_cpu_metrics()[1]
 
 
 def get_gpu_info():
@@ -106,9 +110,10 @@ def get_system_info():
         disk = psutil.disk_usage("/")
     except Exception:
         disk = None
+    cpu, cpu_per_core = read_cpu_metrics()
     return {
         "system": platform.system(), "release": platform.release(), "architecture": platform.machine(),
-        "cpu": read_cpu(), "cpu_per_core": read_cpu_per_core(), "cores": psutil.cpu_count(),
+        "cpu": cpu, "cpu_per_core": cpu_per_core, "cores": psutil.cpu_count(),
         "ram_total": round(memory.total / 1024**3, 2) if memory else None,
         "ram_used": round(memory.used / 1024**3, 2) if memory else None,
         "ram_available": round(memory.available / 1024**3, 2) if memory else None,
