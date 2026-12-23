@@ -25,9 +25,9 @@ internal struct NativeSnapshot
     public uint LogicalCpuCount;
     public uint CpuUsageBasisPoints;
     public uint Flags;
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 24)] public string OperatingSystem;
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)] public string Architecture;
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string KernelRelease;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 24)] public string OperatingSystem = string.Empty;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)] public string Architecture = string.Empty;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string KernelRelease = string.Empty;
 }
 
 internal static class NativeHardware
