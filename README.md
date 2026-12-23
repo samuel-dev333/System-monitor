@@ -1,4 +1,4 @@
-# System Monitor — v0.6.11
+# System Monitor — v1.26.7.1
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
 
@@ -38,6 +38,12 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 | ⚪ Prepare, verify and publish GitHub Release | skipped | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51460337750/job/159026259086) |
 
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
+
+## Versioning
+
+System Monitor uses a four-part numeric version inspired by Minecraft Bedrock release numbering: `MAJOR.MINOR.PATCH.REVISION`.
+
+For `1.26.7.1`: `1` is the major version, `26` is the minor line, `7` is the patch/update number, and the final `1` is the revision of that update. The revision increments for another build or hotfix within the same patch. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
 
 ## Stable build toolchain (December 23, 2026)
 
@@ -121,7 +127,7 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v0.6.11)
+## Release Engineering and publication gates (v1.26.7.1)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 

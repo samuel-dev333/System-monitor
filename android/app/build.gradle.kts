@@ -10,8 +10,8 @@ android {
         applicationId = "dev.samuel.systemmonitor"
         minSdk = 23
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.6.11"
+        versionCode = 39
+        versionName = "1.26.7.1"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
     }
 

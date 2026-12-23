@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 def expected_assets(version: str) -> list[str]:
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+    if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", version):
         raise ValueError(f"Invalid semantic version: {version}")
     return [
         f"System-monitor-v{version}.apk", f"System-monitor-v{version}-x86_64.exe",

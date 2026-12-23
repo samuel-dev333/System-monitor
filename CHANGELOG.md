@@ -1,3 +1,11 @@
+## 1.26.7.1
+
+- Adopt the four-part `MAJOR.MINOR.PATCH.REVISION` version format inspired by Minecraft Bedrock; `7` is the patch/update number and the final `1` is its revision.
+- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow labels and release metadata to `1.26.7.1`; advance Android `versionCode` to 39.
+- Install the desktop GUI dependency set in the independent quality audit so the complete regression suite can import and test the PySide6 UI.
+- Replace the privileged `workflow_run` dashboard trigger with a main-branch push trigger, wait for the matching build run, and scope write permissions to the dashboard job.
+- Keep publication blocked until all platform builds, tests, compatibility checks and security gates pass.
+
 ## 0.6.11
 
 - Keep Android compileSdk/targetSdk at API 36 because the GitHub runner's SDK Manager does not currently expose the API 37 platform package; do not substitute the Android 18/API 38 beta.
