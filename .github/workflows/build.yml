@@ -74,6 +74,31 @@ jobs:
           fail_ci_if_error: false
           verbose: true
 
+  pyside6-desktop:
+    name: PySide6 native desktop UI
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.3"
+          check-latest: true
+      - name: Install native desktop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-desktop.txt
+      - name: Compile native desktop modules
+        run: python -m compileall -q core desktop
+      - name: Run PySide6 offscreen UI regression test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -p 'test_desktop_ui.py' -v
+      - name: Build native desktop executable
+        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-Qt desktop/main.py
+      - name: Verify desktop executable
+        run: test -s dist/System-monitor-Qt
   native-cpp:
     name: Build and test native C++17 library
     runs-on: ubuntu-26.04
@@ -103,6 +128,17 @@ jobs:
           distribution: temurin
           java-version: "17"
           check-latest: true
+      - name: Install pinned Android SDK, NDK and CMake packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install "platforms;android-36" "ndk;30.0.16248370" "cmake;3.31.6"
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.9.4"
@@ -159,7 +195,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "10.0.405"
           check-latest: true
       - name: Build native C ABI library for selected Windows architecture
         shell: pwsh
@@ -777,7 +813,7 @@ jobs:
         if: matrix.language == 'csharp'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: "10.0.405"
           check-latest: true
       - name: Set up Java for Kotlin
         if: matrix.language == 'java-kotlin'
@@ -878,8 +914,8 @@ jobs:
 
   release:
     name: Prepare, verify and publish GitHub Release
-    if: always() && github.ref == 'refs/heads/main' && needs.athena-audit.result == 'success' && needs.validate.result == 'success' && needs.native-cpp.result == 'success' && needs.android.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.linux-x86-32.result == 'success' && needs.linux-x86-32-appimage.result == 'success' && needs.chromeos-compatibility.result == 'success' && needs.compatibility.result == 'success' && needs.quality-audit.result == 'success' && needs.security-tooling.result == 'success' && needs.codeql.result == 'success' && needs.detect-iac.result == 'success' && (needs.prowler-iac.result == 'success' || needs.prowler-iac.result == 'skipped')
-    needs: [athena-audit, validate, native-cpp, android, windows, linux, linux-x86-32, linux-x86-32-appimage, chromeos-compatibility, compatibility, quality-audit, security-tooling, codeql, detect-iac, prowler-iac]
+    if: always() && github.ref == 'refs/heads/main' && needs.athena-audit.result == 'success' && needs.validate.result == 'success' && needs.pyside6-desktop.result == 'success' && needs.native-cpp.result == 'success' && needs.android.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.linux-x86-32.result == 'success' && needs.linux-x86-32-appimage.result == 'success' && needs.chromeos-compatibility.result == 'success' && needs.compatibility.result == 'success' && needs.quality-audit.result == 'success' && needs.security-tooling.result == 'success' && needs.codeql.result == 'success' && needs.detect-iac.result == 'success' && (needs.prowler-iac.result == 'success' || needs.prowler-iac.result == 'skipped')
+    needs: [athena-audit, validate, pyside6-desktop, native-cpp, android, windows, linux, linux-x86-32, linux-x86-32-appimage, chromeos-compatibility, compatibility, quality-audit, security-tooling, codeql, detect-iac, prowler-iac]
     runs-on: ubuntu-26.04
     permissions:
       contents: write
