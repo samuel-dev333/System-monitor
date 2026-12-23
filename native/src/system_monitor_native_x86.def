@@ -1,0 +1,3 @@
+LIBRARY system_monitor_native
+EXPORTS
+    sm_get_snapshot=_sm_get_snapshot
