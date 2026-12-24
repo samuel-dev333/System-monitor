@@ -44,62 +44,92 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = LinearLayout(this).apply {
+        val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 28, 24, 24)
-            setBackgroundColor(Color.rgb(16, 20, 30))
+            setPadding(dp(18), dp(22), dp(18), dp(28))
+            setBackgroundColor(Color.rgb(11, 16, 28))
         }
-        root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 1.26.10.1"
-            textSize = 24f
+        page.addView(TextView(this).apply {
+            text = "SYSTEM MONITOR"
+            textSize = 25f
+            setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(Color.WHITE)
         })
-        details = TextView(this).apply {
-            textSize = 14f
-            setTextColor(Color.rgb(210, 220, 235))
-            setPadding(0, 18, 0, 18)
-        }
-        root.addView(details)
-        actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(actions)
-        root.addView(TextView(this).apply {
-            text = "GAME BOOSTER"
-            textSize = 20f
-            setTextColor(Color.rgb(120, 190, 255))
-            setPadding(0, 24, 0, 8)
+        page.addView(TextView(this).apply {
+            text = "Painel de desempenho e diagnóstico · 1.26.11.1"
+            textSize = 13f
+            setTextColor(Color.rgb(151, 166, 190))
+            setPadding(0, dp(4), 0, dp(18))
         })
-        root.addView(TextView(this).apply {
+        val statusCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = rounded(Color.rgb(25, 37, 57), 18)
+        }
+        statusCard.addView(TextView(this).apply {
+            text = "STATUS DO DISPOSITIVO"
+            textSize = 11f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(Color.rgb(91, 205, 165))
+        })
+        details = TextView(this).apply {
+            textSize = 13f
+            setTextColor(Color.rgb(225, 233, 245))
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(0, dp(9), 0, 0)
+        }
+        statusCard.addView(details)
+        page.addView(statusCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20) })
+        actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(actions)
+        page.addView(TextView(this).apply {
+            text = "GAME BOOSTER"
+            textSize = 19f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(Color.rgb(105, 170, 255))
+            setPadding(0, dp(24), 0, dp(5))
+        })
+        page.addView(TextView(this).apply {
             text = "Atalhos para jogos instalados e monitoramento básico. O Android controla CPU/GPU e temperatura; este módulo não promete aumento artificial de FPS."
             textSize = 13f
-            setTextColor(Color.rgb(170, 185, 205))
+            setTextColor(Color.rgb(151, 166, 190))
+            setPadding(0, 0, 0, dp(8))
         })
         gameActions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(gameActions)
-        setContentView(ScrollView(this).apply { addView(root) })
+        page.addView(gameActions)
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            addView(page)
+        })
 
         if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
-        addAction("Atualizar painel") { refreshInfo() }
-        addAction("Abrir Game Booster · 15 ferramentas") { startActivity(Intent(this, GameBoosterActivity::class.java)) }
-        addAction("Atualizar lista de jogos") { loadGames() }
-        addAction("Estatísticas de uso (últimas 24 horas)") { showUsageStats() }
-        addAction("Autorizar estatísticas de uso") { openUsageAccessSettings() }
-        addAction("Conectar ao Termux") {
+        addSection("PAINEL", "Informações gerais e estatísticas")
+        addAction("↻  Atualizar painel") { refreshInfo() }
+        addAction("▦  Estatísticas de uso · últimas 24 horas") { showUsageStats() }
+        addAction("⚙  Autorizar estatísticas de uso") { openUsageAccessSettings() }
+        addSection("JOGOS", "Biblioteca e ferramentas de desempenho")
+        addAction("🎮  Abrir Game Booster · 15 ferramentas") { startActivity(Intent(this, GameBoosterActivity::class.java)) }
+        addAction("↻  Atualizar lista de jogos") { loadGames() }
+        addSection("INTEGRAÇÃO TERMUX", "Comandos locais iniciados manualmente")
+        addAction("⌘  Conectar ao Termux") {
             Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
             refreshInfo()
         }
-        addAction("Atualizar status Termux") { refreshInfo() }
+        addAction("↻  Atualizar status Termux") { refreshInfo() }
         TermuxBridge.availableTasks().forEach { task ->
-            addAction("Termux: " + task.title) {
+            addAction("›  Termux: " + task.title) {
                 Toast.makeText(this, TermuxBridge.runTask(this, task.id), Toast.LENGTH_LONG).show()
                 refreshInfo()
             }
         }
-        addAction("Testar vibração") { vibrate() }
-        addAction("Abrir seletor seguro de arquivos") { openDocumentPicker() }
-        addAction("Abrir otimização de bateria") { openBatterySettings() }
-        addAction("Manter CPU ativa: alternar (máx. 10 min)") { toggleWakeLock() }
-        addAction("Iniciar monitoramento em primeiro plano") { startMonitor() }
-        addAction("Parar monitoramento") {
+        addSection("FERRAMENTAS DO DISPOSITIVO", "Ações e diagnósticos adicionais")
+        addAction("▣  Testar vibração") { vibrate() }
+        addAction("▤  Abrir seletor seguro de arquivos") { openDocumentPicker() }
+        addAction("◉  Abrir otimização de bateria") { openBatterySettings() }
+        addAction("◌  Manter CPU ativa · máximo 10 min") { toggleWakeLock() }
+        addAction("▶  Iniciar monitoramento em primeiro plano") { startMonitor() }
+        addAction("■  Parar monitoramento") {
             stopService(Intent(this, MonitorForegroundService::class.java))
             refreshInfo()
         }
@@ -108,7 +138,6 @@ class MainActivity : Activity() {
         refreshInfo()
         readInstallReferrer()
     }
-
 
     private fun registerThermalListener() {
         if (Build.VERSION.SDK_INT >= 29) {
@@ -215,8 +244,51 @@ class MainActivity : Activity() {
         })
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun rounded(color: Int, radiusDp: Int): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radiusDp).toFloat()
+        }
+
+    private fun addSection(title: String, subtitle: String) {
+        val block = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(9), 0, dp(7))
+        }
+        block.addView(TextView(this).apply {
+            text = title
+            textSize = 12f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(Color.rgb(117, 161, 220))
+            letterSpacing = 0.08f
+        })
+        block.addView(TextView(this).apply {
+            text = subtitle
+            textSize = 12f
+            setTextColor(Color.rgb(133, 148, 173))
+            setPadding(0, dp(3), 0, 0)
+        })
+        actions.addView(block)
+    }
+
     private fun addAction(label: String, action: () -> Unit) {
-        actions.addView(Button(this).apply { text = label; setOnClickListener { action() } })
+        val row = TextView(this).apply {
+            text = label
+            textSize = 14f
+            setTextColor(Color.rgb(235, 241, 250))
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(15), dp(15), dp(15), dp(15))
+            minHeight = dp(54)
+            background = rounded(Color.rgb(27, 39, 59), 14)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+        actions.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(8)
+        })
     }
 
     private fun requestPermissionsCompat(perms: Array<String>, code: Int) {
