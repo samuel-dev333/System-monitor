@@ -34,4 +34,4 @@ Each output directory contains the corresponding ZIP. Extract it and verify the 
 
 ## Integrity
 
-The packaging script rejects missing, duplicate, empty or unexpected platform inputs, creates deterministic ZIP metadata, validates each archive, and embeds SHA-256 hashes for every payload file. CI publishes nothing unless all required builds and compatibility checks succeed.
+The packaging script rejects missing, duplicate or empty platform inputs, creates deterministic ZIP metadata, validates each archive, and embeds SHA-256 hashes for every payload file. CI publishes nothing unless all required builds and compatibility checks succeed.
