@@ -13,7 +13,7 @@ class PlatformPackageTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.inputs = self.root / "inputs"
         self.outputs = self.root / "outputs"
-        self.version = "1.26.9.1"
+        self.version = "1.26.10.1"
         for platform, names in expected_files(self.version).items():
             folder = self.inputs / f"artifact-{platform.lower()}"
             folder.mkdir(parents=True, exist_ok=True)

@@ -4,22 +4,22 @@ The build workflow publishes three separate OCI artifacts to GitHub Container Re
 
 ## Package references
 
-For version `1.26.9.1`:
+For version `1.26.10.1`:
 
 | Platform | OCI reference | ZIP contents |
 |---|---|---|
-| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.9.1` | x86, x86_64 and ARM64 DEB + AppImage |
-| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.9.1` | Universal APK |
-| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.9.1` | x86, x86_64 and ARM64 EXE |
+| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.10.1` | x86, x86_64 and ARM64 DEB + AppImage |
+| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.10.1` | Universal APK |
+| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.10.1` | x86, x86_64 and ARM64 EXE |
 
 ## Download
 
 Install ORAS CLI 1.5.0 or a compatible stable release, then pull the required package:
 
 ```sh
-oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.9.1 --output ./System-monitor-Linux
-oras pull ghcr.io/samuel-dev333/system-monitor-android:v1.26.9.1 --output ./System-monitor-Android
-oras pull ghcr.io/samuel-dev333/system-monitor-windows:v1.26.9.1 --output ./System-monitor-Windows
+oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.10.1 --output ./System-monitor-Linux
+oras pull ghcr.io/samuel-dev333/system-monitor-android:v1.26.10.1 --output ./System-monitor-Android
+oras pull ghcr.io/samuel-dev333/system-monitor-windows:v1.26.10.1 --output ./System-monitor-Windows
 ```
 
 Each output directory contains the corresponding ZIP. Extract it and verify the files against `PACKAGE-MANIFEST.json`.

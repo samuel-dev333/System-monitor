@@ -1,4 +1,4 @@
-# Android permissions and capabilities — 1.26.9.1
+# Android permissions and capabilities — 1.26.10.1
 
 ## Implemented
 - Read-only Wi-Fi enabled/disabled state through `ACCESS_WIFI_STATE`.

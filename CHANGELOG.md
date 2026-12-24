@@ -1,14 +1,21 @@
-## 1.26.9.1
+## 1.26.10.1
+
+- Fix CodeQL Java/Kotlin capture by disabling Gradle build-cache reuse and forcing Android compile tasks to execute during the traced build; keep the security analysis enabled.
+- Make the Prowler IaC job report an explicit successful “not applicable” result when no supported IaC files exist, rather than silently showing the job as skipped.
+- Expand IaC detection to cover root-level Terraform files and supported infrastructure directories, while excluding generated/build folders and unrelated YAML.
+- Advance Android `versionCode` from 42 to 43 and synchronize platform artifacts, package references, app labels and release metadata to `1.26.10.1`.
+
+## 1.26.10.1
 
 - Add three separate OCI packages in GitHub Packages: Linux ZIP (x86, x86_64 and ARM64 DEB + AppImage), Android ZIP (universal APK), and Windows ZIP (x86, x86_64 and ARM64 EXE).
 - Validate deterministic ZIP archives and embedded SHA-256 manifests before publishing them to GHCR with ORAS.
 - Keep package publication separate from GitHub Releases; the release job and its asset list remain unchanged.
 - Advance Android versionCode from 41 to 42.
 
-## 1.26.9.1
+## 1.26.10.1
 
-- Apply the corrected version convention: only the third component advances for each update (`1.26.7.1` → `1.26.9.1`); the first, second and fourth components remain fixed.
-- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow identifiers, app labels and release metadata to `1.26.9.1`.
+- Apply the corrected version convention: only the third component advances for each update (`1.26.7.1` → `1.26.10.1`); the first, second and fourth components remain fixed.
+- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow identifiers, app labels and release metadata to `1.26.10.1`.
 - Advance Android `versionCode` from 40 to 41; this platform identifier is separate from the four-part product version.
 - Re-run the full multiplatform build, independent compatibility validation, regression tests, CodeQL and security gates before publishing this version.
 
