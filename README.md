@@ -1,4 +1,4 @@
-# System Monitor — v1.26.10.1
+# System Monitor — v1.26.11.1
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
 
@@ -155,14 +155,14 @@ CI publishes three independent OCI artifacts to GHCR, without adding ZIPs to Git
 
 | Platform | Package | ZIP contents |
 |---|---|---|
-| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.10.1` | x86, x86_64 and ARM64 DEB + AppImage |
-| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.10.1` | Universal APK |
-| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.10.1` | x86, x86_64 and ARM64 EXE |
+| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.11.1` | x86, x86_64 and ARM64 DEB + AppImage |
+| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.11.1` | Universal APK |
+| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.11.1` | x86, x86_64 and ARM64 EXE |
 
 Each OCI package contains one ZIP with a `PACKAGE-MANIFEST.json` SHA-256 manifest. Download with ORAS:
 
 ```sh
-oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.10.1 --output ./System-monitor-Linux
+oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.11.1 --output ./System-monitor-Linux
 ```
 
 Publication runs only from `main` after platform builds and compatibility checks pass. It is independent of the GitHub Release asset upload job.
