@@ -1,3 +1,8 @@
+## 1.26.11.1
+
+- Redesign the native Android dashboard with a modern dark theme, grouped sections, compact action cards and clearer device-status presentation while preserving existing diagnostic actions.
+- Advance Android `versionCode` from 43 to 44 and synchronize active build, artifact and release identifiers to `1.26.11.1`.
+
 ## 1.26.10.1
 
 - Fix CodeQL Java/Kotlin capture by disabling Gradle build-cache reuse and forcing Android compile tasks to execute during the traced build; keep the security analysis enabled.
