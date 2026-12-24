@@ -5,28 +5,28 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
 
-🟡 **Latest build:** [Queued — run #213](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951)
+🟡 **Latest build:** [Queued — run #216](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775)
 
 - **Branch:** main
-- **Commit:** 2085aac
-- **Last update:** 2026-12-23T23:44:38Z
+- **Commit:** 7fd5376
+- **Last update:** 2026-12-24T00:24:25Z
 
 | Job | Status | Details |
 |---|---|---|
-| 🟢 Build and test native C++17 library | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002461) |
-| 🟡 Windows arm64 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002810) |
-| 🟡 Linux arm64 DEB and AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002814) |
-| 🟡 Validate Python and native desktop sources | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002892) |
-| 🟡 Linux x86 32-bit DEB | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002900) |
-| 🟢 Athena breaking-change audit | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002919) |
-| 🟡 Android universal APK | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002927) |
-| 🟡 PySide6 native desktop UI | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002931) |
-| 🟡 Linux x86_64 DEB and AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002952) |
-| 🟡 Windows x86 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044002996) |
-| 🟡 Linux x86 32-bit AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044003070) |
-| 🟢 Detect infrastructure-as-code files for Prowler | success | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044003077) |
-| 🟡 Windows x86_64 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044003123) |
-| ⚪ Prowler IaC security scan | skipped | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51466309951/job/159044089505) |
+| 🟡 Detect infrastructure-as-code files for Prowler | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065411663) |
+| 🟡 PySide6 native desktop UI | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065411868) |
+| 🟡 Windows x86 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065411976) |
+| 🟡 Linux x86 32-bit AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412012) |
+| 🟡 Validate Python and native desktop sources | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412037) |
+| 🟡 Build and test native C++17 library | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412041) |
+| 🟡 Linux x86 32-bit DEB | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412045) |
+| 🟡 Windows x86_64 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412062) |
+| 🟡 Android universal APK | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412105) |
+| 🟡 Athena breaking-change audit | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412106) |
+| 🟡 Linux arm64 DEB and AppImage | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412136) |
+| 🟡 Windows arm64 EXE | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412363) |
+| 🟡 Linux x86_64 DEB and AppImage | queued | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065412380) |
+| ⚪ Prowler IaC security scan | skipped | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51472642775/job/159065493970) |
 
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
