@@ -32,9 +32,9 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 
 ## Versioning
 
-System Monitor uses a four-part numeric version inspired by Minecraft Bedrock release numbering: `MAJOR.MINOR.PATCH.REVISION`.
+System Monitor uses a four-part numeric version inspired by Minecraft Bedrock release numbering: `MAJOR.MINOR.UPDATE.REVISION`.
 
-For `1.26.8.1`: `1` is the major version, `26` is the minor line, `7` is the patch/update number, and the final `1` is the revision of that update. The revision increments for another build or hotfix within the same patch. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
+For `1.26.8.1`, `1` is the major version, `26` is the minor line, `8` is the update number, and the final `1` is a fixed revision marker. Only the third component changes for each update: `1.26.7.1` → `1.26.8.1` → `1.26.9.1`. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
 
 ## Stable build toolchain (December 23, 2026)
 
