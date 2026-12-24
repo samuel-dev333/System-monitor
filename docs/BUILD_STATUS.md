@@ -1,13 +1,11 @@
-# Build status — v1.26.7.2
+# Build status — v1.26.8.1
 
-## v1.26.7.2 implementation status
+## Current release state
 
-- Android versionCode is 39; versionName is 1.26.7.2.
-- Removed the local HTML/CSS/JavaScript dashboard and Python HTTP server. The application no longer binds to 127.0.0.1 or port 8765.
-- Preserved the shared Python system-metrics layer and native PySide6 desktop application.
-- Linux x86_64 and ARM64 package definitions target the PySide6 desktop entry point. Linux x86 32-bit remains a terminal-based Python monitor.
-- Compiler, SDK, package-manager and build-tool download sources in GitHub Actions are intentionally retained.
-- CI, package compatibility and physical-device validation for v1.26.7.2 are pending. Do not treat this version as verified or published until all required checks pass.
+- Previous release `v1.26.7.2` completed its required GitHub Actions build, regression, CodeQL, security and independent package-compatibility jobs successfully and was published.
+- The next version is `1.26.8.1`, following the corrected rule that only the third version component changes for each update.
+- Android `versionCode` is 41; Android `versionName` is `1.26.8.1`.
+- The `1.26.8.1` build and physical-device validation are pending. Do not treat this version as verified or published until its required checks pass.
 
 ## Verification policy
 

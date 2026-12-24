@@ -1,3 +1,10 @@
+## 1.26.8.1
+
+- Apply the corrected version convention: only the third component advances for each update (`1.26.7.1` → `1.26.8.1`); the first, second and fourth components remain fixed.
+- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow identifiers, app labels and release metadata to `1.26.8.1`.
+- Advance Android `versionCode` from 40 to 41; this platform identifier is separate from the four-part product version.
+- Re-run the full multiplatform build, independent compatibility validation, regression tests, CodeQL and security gates before publishing this version.
+
 ## 1.26.7.2
 
 - Fix the independent quality audit environment by installing the Qt runtime libraries `libegl1`, `libgl1` and `libxkbcommon0` before running PySide6 regression tests.
