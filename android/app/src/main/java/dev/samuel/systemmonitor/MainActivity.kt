@@ -50,7 +50,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 20, 30))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 1.26.8.1"
+            text = "SYSTEM MONITOR 1.26.9.1"
             textSize = 24f
             setTextColor(Color.WHITE)
         })

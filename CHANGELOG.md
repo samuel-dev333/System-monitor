@@ -1,7 +1,14 @@
-## 1.26.8.1
+## 1.26.9.1
 
-- Apply the corrected version convention: only the third component advances for each update (`1.26.7.1` → `1.26.8.1`); the first, second and fourth components remain fixed.
-- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow identifiers, app labels and release metadata to `1.26.8.1`.
+- Add three separate OCI packages in GitHub Packages: Linux ZIP (x86, x86_64 and ARM64 DEB + AppImage), Android ZIP (universal APK), and Windows ZIP (x86, x86_64 and ARM64 EXE).
+- Validate deterministic ZIP archives and embedded SHA-256 manifests before publishing them to GHCR with ORAS.
+- Keep package publication separate from GitHub Releases; the release job and its asset list remain unchanged.
+- Advance Android versionCode from 41 to 42.
+
+## 1.26.9.1
+
+- Apply the corrected version convention: only the third component advances for each update (`1.26.7.1` → `1.26.9.1`); the first, second and fourth components remain fixed.
+- Synchronize Android, Windows, Linux, ChromeOS, package names, workflow identifiers, app labels and release metadata to `1.26.9.1`.
 - Advance Android `versionCode` from 40 to 41; this platform identifier is separate from the four-part product version.
 - Re-run the full multiplatform build, independent compatibility validation, regression tests, CodeQL and security gates before publishing this version.
 

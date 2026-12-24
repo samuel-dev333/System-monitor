@@ -1,4 +1,4 @@
-# System Monitor — v1.26.8.1
+# System Monitor — v1.26.9.1
 
 System-monitoring project for Android, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
 
@@ -34,7 +34,7 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 
 System Monitor uses a four-part numeric version inspired by Minecraft Bedrock release numbering: `MAJOR.MINOR.UPDATE.REVISION`.
 
-For `1.26.8.1`, `1` is the major version, `26` is the minor line, `8` is the update number, and the final `1` is a fixed revision marker. Only the third component changes for each update: `1.26.7.1` → `1.26.8.1` → `1.26.9.1`. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
+For `1.26.9.1`, `1` is the major version, `26` is the minor line, `8` is the update number, and the final `1` is a fixed revision marker. Only the third component changes for each update: `1.26.7.1` → `1.26.9.1` → `1.26.9.1`. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
 
 ## Stable build toolchain (December 23, 2026)
 
@@ -118,7 +118,7 @@ Each task runs only after the user presses its visible button. Executable paths 
 
 Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
 
-## Release Engineering and publication gates (v1.26.8.1)
+## Release Engineering and publication gates (v1.26.9.1)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
@@ -160,3 +160,22 @@ The integrated Android module provides 15 diagnostics: thermal history/status, a
 ## Extension ecosystem and future packaging
 
 The proposed extension architecture, trust model, SDK, build profiles and additional package formats are documented in [docs/EXTENSIONS-AND-BUILD.md](docs/EXTENSIONS-AND-BUILD.md). These are plans, not current app capabilities.
+
+
+## GitHub Packages (OCI)
+
+CI publishes three independent OCI artifacts to GHCR, without adding ZIPs to GitHub Releases:
+
+| Platform | Package | ZIP contents |
+|---|---|---|
+| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.9.1` | x86, x86_64 and ARM64 DEB + AppImage |
+| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.9.1` | Universal APK |
+| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.9.1` | x86, x86_64 and ARM64 EXE |
+
+Each OCI package contains one ZIP with a `PACKAGE-MANIFEST.json` SHA-256 manifest. Download with ORAS:
+
+```sh
+oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.9.1 --output ./System-monitor-Linux
+```
+
+Publication runs only from `main` after platform builds and compatibility checks pass. It is independent of the GitHub Release asset upload job.
