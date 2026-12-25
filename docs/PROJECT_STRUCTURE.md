@@ -8,7 +8,10 @@
 - desktop/: native PySide6 desktop application.
 - system_info.py: terminal monitor and JSON metrics output, including Linux x86 32-bit.
 - tests/: automated Python regression tests, including the native desktop UI.
-- scripts/: read-only Shell diagnostics and release/build automation.
+- scripts/: read-only Shell diagnostics, Lua host and release/build automation.
+- rust/system-monitor-core/: Rust validation facade for the shared C ABI.
+- extensions/lua/: optional Lua 5.4 metrics extension.
+- core/lua_extension_host.py: bounded optional Lua extension adapter.
 - .github/workflows/: multiplatform build, validation and security workflows.
 
 ## Removed local web components
