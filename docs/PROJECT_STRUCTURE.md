@@ -1,6 +1,7 @@
 # Project structure
 
-- android/: native Kotlin Android app, JNI bridge and platform integration.
+- android/app/: native Kotlin Android app, JNI bridge and platform integration.
+- android/wear/: standalone Wear OS Kotlin application, round-screen UI and shared JNI metrics.
 - dotnet/SystemMonitor.Windows/: native Windows Forms application on .NET.
 - native/: shared C/C++ hardware metrics ABI and tests.
 - core/: shared Python system-information layer used by native desktop and CLI applications.
