@@ -1,6 +1,6 @@
-# System Monitor — v1.26.11.1
+# System Monitor — v1.26.12.1
 
-System-monitoring project for Android, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
+System-monitoring project for Android, Wear OS, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
 
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
@@ -45,7 +45,7 @@ _Dashboard refreshed: 2026-12-25T13:45:16+00:00_
 
 System Monitor uses a four-part numeric version inspired by Minecraft Bedrock release numbering: `MAJOR.MINOR.UPDATE.REVISION`.
 
-For `1.26.11.1`, `1` is the major version, `26` is the minor line, `10` is the update number, and the final `1` is a fixed revision marker. Only the third component changes for each update: `1.26.9.1` → `1.26.11.1`. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
+For `1.26.12.1`, `1` is the major version, `26` is the minor line, `10` is the update number, and the final `1` is a fixed revision marker. Only the third component changes for each update: `1.26.9.1` → `1.26.12.1`. Android's integer `versionCode` remains a separate, monotonically increasing platform identifier.
 
 ## Stable build toolchain (December 23, 2026)
 
@@ -69,18 +69,20 @@ The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 
 
 | Platform | Separate deliverables |
 |---|---|
-| Android / ChromeOS Android apps | One universal APK with `x86`, `x86_64`, `armeabi-v7a` and `arm64-v8a` native libraries. ARM64 is the `arm64-v8a` ABI. |
+| Android / ChromeOS Android apps | One universal phone/tablet APK with `x86`, `x86_64`, `armeabi-v7a` and `arm64-v8a` native libraries. ARM64 is the `arm64-v8a` ABI. |
+| Wear OS | Separate standalone watch APK with the same four ABI filters; the interface is designed for round watch displays. |
 | Windows | Separate EXEs for `x86`, `x86_64` and `ARM64`. |
 | Linux DEB | Separate packages for `x86` (`i386`), `x86_64` (`amd64`) and `ARM64` (`arm64`). |
 | Linux AppImage | Separate images for `x86`, `x86_64` and `ARM64`. |
 
-Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own GitHub Actions artifact and release asset. Linux x86_64 and ARM64 packages launch the native PySide6 desktop UI; 32-bit x86 packages provide the terminal monitor. The Android APK is the only universal multi-ABI package. ChromeOS Android support reuses that same APK; Crostini packages remain separate Linux deliverables.
+Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own GitHub Actions artifact and release asset. Linux x86_64 and ARM64 packages launch the native PySide6 desktop UI; 32-bit x86 packages provide the terminal monitor. The Android phone/tablet APK is the universal multi-ABI package; Wear OS has its own standalone APK. ChromeOS Android support reuses that same APK; Crostini packages remain separate Linux deliverables.
 
 ## Platform projects
 
 | Path | Purpose |
 |---|---|
-| `android/` | Native Kotlin Android application; debug APK built by the Build workflow; also the Android app route for supported ChromeOS devices |
+| `android/app/` | Native Kotlin Android application; universal debug APK built by the Build workflow; also the Android app route for supported ChromeOS devices |
+| `android/wear/` | Standalone Wear OS Kotlin application with watch-shaped UI and shared C/C++ JNI metrics ABI |
 | `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor, built on Windows Server 2025 with the current stable Visual Studio image (Visual Studio 2027 as of December 2026) |
 | ChromeOS | Android APK on ChromeOS devices with Android app support; x86_64/ARM64 Linux packages through the ChromeOS Linux development environment (Crostini) |
 | `native/` | Shared C++17 system metadata library and smoke test |
@@ -96,13 +98,17 @@ Linux x86_64 and ARM64 desktop packages use the native PySide6 interface. Run it
 
 ## Android
 
-The Android app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow builds a debug APK and uploads it as an individual APK asset in the GitHub Release. Windows and Linux builds are also published as separate, directly downloadable files (EXE, DEB and AppImage), not archive bundles.
+The Android phone/tablet app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow also compiles the standalone Wear OS module against the same stable Android SDK/NDK toolchain. It uploads two separate APK assets: the universal Android APK and the Wear OS APK. Windows and Linux builds are also published as separate, directly downloadable files (EXE, DEB and AppImage), not archive bundles.
+
+## Wear OS
+
+The `android/wear/` module is a separate standalone Wear OS application. It uses a compact, scrollable interface designed for round watch screens, refreshes local CPU/RAM/battery/uptime metrics every 30 seconds while visible, and links to the same C/C++ system snapshot through JNI. It does not require a phone companion, account, location permission, background service or privileged access. The build produces `System-monitor-v1.26.12.1-wearos.apk`; CI checks APK integrity, all four native ABIs and the watch/standalone manifest declarations. Physical-watch validation is still required before a production release.
 
 ## ChromeOS
 
 ChromeOS support reuses the existing Android and Linux deliverables; it does not create a separate ChromeOS package. On Chromebooks that support Android apps, use the Android APK through a supported Android app distribution path. In the ChromeOS Linux development environment (Crostini), use the matching Linux architecture package (DEB or AppImage). The workflow checks package structure and manifest compatibility, but those checks are not a substitute for testing on a physical Chromebook.
 
-The Android manifest declares touch input optional and the main activity resizable for Chromebook form factors. Wear OS and Galaxy Watch are not targets.
+The Android manifest declares touch input optional and the main activity resizable for Chromebook form factors. Wear OS is delivered as a separate watch-optimized APK with a standalone launcher, round-screen layout and low-overhead local metrics.
 
 ## Windows
 
@@ -116,7 +122,7 @@ The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) im
 
 The Android application uses native Android APIs. Optional Shizuku/Sui support requires the user to install and start the companion service and explicitly authorize this app. KernelSU and APatch status are detected by package presence only; the app does not execute privileged commands. Termux compatibility has been removed.
 
-## Release Engineering and publication gates (v1.26.11.1)
+## Release Engineering and publication gates (v1.26.12.1)
 
 A GitHub Release is created as a draft only after every required build, regression, compatibility and quality/security job succeeds. The workflow uploads the complete asset set, compares every remote asset name and byte size with local files, and publishes the draft only after verification.
 
@@ -166,14 +172,15 @@ CI publishes three independent OCI artifacts to GHCR, without adding ZIPs to Git
 
 | Platform | Package | ZIP contents |
 |---|---|---|
-| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.11.1` | x86, x86_64 and ARM64 DEB + AppImage |
-| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.11.1` | Universal APK |
-| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.11.1` | x86, x86_64 and ARM64 EXE |
+| Linux | `ghcr.io/samuel-dev333/system-monitor-linux:v1.26.12.1` | x86, x86_64 and ARM64 DEB + AppImage |
+| Android | `ghcr.io/samuel-dev333/system-monitor-android:v1.26.12.1` | Universal phone/tablet APK |
+| Wear OS | `ghcr.io/samuel-dev333/system-monitor-wearos:v1.26.12.1` | Standalone Wear OS APK |
+| Windows | `ghcr.io/samuel-dev333/system-monitor-windows:v1.26.12.1` | x86, x86_64 and ARM64 EXE |
 
 Each OCI package contains one ZIP with a `PACKAGE-MANIFEST.json` SHA-256 manifest. Download with ORAS:
 
 ```sh
-oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.11.1 --output ./System-monitor-Linux
+oras pull ghcr.io/samuel-dev333/system-monitor-linux:v1.26.12.1 --output ./System-monitor-Linux
 ```
 
 Publication runs only from `main` after platform builds and compatibility checks pass. It is independent of the GitHub Release asset upload job.
