@@ -63,7 +63,7 @@ jobs:
           check-latest: true
       - name: Compile and test the Rust native ABI facade
         run: |
-          cargo test --locked --manifest-path rust/system-monitor-core/Cargo.toml
+          cargo test --locked --manifest-path rust/system-monitor-core/Cargo.toml --features native-ffi
           cargo check --locked --manifest-path rust/system-monitor-core/Cargo.toml --features native-ffi
       - name: Compile and test the Java metrics layer
         run: |
