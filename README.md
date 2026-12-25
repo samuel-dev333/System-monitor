@@ -126,7 +126,7 @@ The Windows Forms app targets .NET 10 LTS. The Build workflow installs the lates
 
 ## Native hardware ABI
 
-The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) implemented in C and wrapped by the C++17 facade. It reads CPU utilization, logical processor count, RAM, uptime and platform identity through read-only OS/kernel interfaces (`/proc` and `sysinfo` on Linux and Android; Windows system APIs on Windows). Android calls the same implementation through JNI. Windows C# calls the exported ABI through `DllImport`/`P/Invoke`; the architecture-matched native DLL is embedded in each single-file EXE. There is no project-specific data translator between these languages: JNI, P/Invoke and the shared C ABI define their boundaries. Kernel drivers and OS permissions remain the hardware access boundary. GPU telemetry is not claimed by this ABI yet.
+The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) implemented in C and wrapped by the C++17 facade. It reads CPU utilization, logical processor count, RAM, uptime and platform identity through read-only OS/kernel interfaces (`/proc` and `sysinfo` on Linux and Android; Windows system APIs on Windows). Android and Wear OS call the same implementation through JNI. Windows C# calls the exported ABI through `DllImport`/`P/Invoke`; the Rust facade validates the same ABI layout without duplicating hardware sampling, and the architecture-matched native DLL is embedded in each single-file EXE. There is no project-specific data translator between these languages: JNI, P/Invoke and the shared C ABI define their boundaries. Kernel drivers and OS permissions remain the hardware access boundary. GPU telemetry is not claimed by this ABI yet.
 
 ## Android integrations
 
