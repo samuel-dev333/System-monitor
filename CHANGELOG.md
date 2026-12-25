@@ -4,6 +4,7 @@
 - Build and verify a dedicated Wear OS APK alongside the universal Android APK; validate watch manifest declarations, APK integrity and all four native ABIs.
 - Publish the Wear OS APK as an independent release asset and a separate GitHub Packages OCI artifact.
 - Update Android versionCode from 44 to 45 and synchronize active platform identifiers to 1.26.12.1.
+- Raise the phone/tablet app minimum from API 23 to API 24 to match the Shizuku API requirement; Android 7.0+ remains supported.
 - Add a Rust facade for the shared C hardware ABI, a Java formatter used by the Wear OS UI, and a bounded Lua 5.4 extension host with tests.
 - Keep Wear OS monitoring local and read-only, without location access, privileged commands, or a required phone companion.
 
