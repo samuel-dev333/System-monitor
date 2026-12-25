@@ -5,32 +5,15 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
 
-🟡 **Latest build:** [In Progress — run #229](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666)
+🟡 **Latest build:** [Cancelled — run #239](https://github.com/samuel-dev333/System-monitor/actions/runs/51793369596)
 
 - **Branch:** main
-- **Commit:** 7f3a490
-- **Last update:** 2026-12-25T13:35:26Z
+- **Commit:** 872b89a
+- **Last update:** 2026-12-25T13:36:18Z
 
 | Job | Status | Details |
 |---|---|---|
-| ⚪ Android universal APK | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119304611) |
-| ⚪ Validate Python and native desktop sources | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119304906) |
-| ⚪ Athena breaking-change audit | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119304973) |
-| ⚪ PySide6 native desktop UI | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119304974) |
-| ⚪ Linux arm64 DEB and AppImage | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305001) |
-| ⚪ Build and test native C++17 library | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305002) |
-| ⚪ Linux x86_64 DEB and AppImage | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305084) |
-| ⚪ Linux x86 32-bit DEB | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305099) |
-| ⚪ Detect infrastructure-as-code files for Prowler | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305134) |
-| ⚪ Windows x86 EXE | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305189) |
-| ⚪ Windows arm64 EXE | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305244) |
-| 🟡 Windows x86_64 EXE | in progress | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305271) |
-| ⚪ Linux x86 32-bit AppImage | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119305428) |
-| ⚪ Prowler IaC security scan | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119324144) |
-| ⚪ Marketplace quality and security checks | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119324151) |
-| ⚪ CodeQL ${{ matrix.language }} analysis | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119324299) |
-| ⚪ Independent quality and security audit | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119324389) |
-| ⚪ ChromeOS compatibility checks (Android and Linux) | cancelled | [Open job](https://github.com/samuel-dev333/System-monitor/actions/runs/51793259666/job/160119324951) |
+| No job data returned | unknown | — |
 
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
