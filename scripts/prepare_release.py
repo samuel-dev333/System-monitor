@@ -8,7 +8,8 @@ def expected_assets(version: str) -> list[str]:
     if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", version):
         raise ValueError(f"Invalid semantic version: {version}")
     return [
-        f"System-monitor-v{version}.apk", f"System-monitor-v{version}-x86_64.exe",
+        f"System-monitor-v{version}.apk", f"System-monitor-v{version}-wearos.apk",
+        f"System-monitor-v{version}-x86_64.exe",
         f"System-monitor-v{version}-x86.exe", f"System-monitor-v{version}-arm64.exe",
         f"System-monitor-v{version}-x86_64.deb", f"System-monitor-v{version}-x86_64.AppImage",
         f"System-monitor-v{version}-arm64.deb", f"System-monitor-v{version}-arm64.AppImage",
@@ -64,9 +65,9 @@ def prepare_release(version: str, commit: str, artifacts_dir: Path, sbom_path: P
         "# System Monitor release validation report", "", f"- Version: {version}",
         f"- Source commit: {commit}",
         "- Required CI gates: passed (generated only by the gated release job).",
-        "- Platform build artifacts: all ten expected packages present and non-empty.",
+        "- Platform build artifacts: all eleven expected packages present and non-empty.",
         "- Dependency inventory: CycloneDX JSON SBOM generated for Python requirements.",
-        "- Integrity: SHA-256 checksums generated for all ten packages and the SBOM.",
+        "- Integrity: SHA-256 checksums generated for all eleven packages and the SBOM.",
         "- Publication: remote asset names and byte sizes must match before publication.", "",
         "## Platform packages", "",
     ]
