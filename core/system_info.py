@@ -1,7 +1,5 @@
 """Cross-platform system metrics shared by native desktop and CLI applications."""
-import json
 import platform
-import subprocess
 from pathlib import Path
 
 import psutil
@@ -75,13 +73,6 @@ def get_battery():
                     "status": "charging" if battery.power_plugged else "discharging",
                     "health": None, "plugged": battery.power_plugged}
     except (AttributeError, OSError):
-        pass
-    try:
-        result = subprocess.run(["termux-battery-status"], capture_output=True, text=True, timeout=3, check=False)
-        if result.returncode == 0:
-            data = json.loads(result.stdout)
-            return {key: data.get(key) for key in ("percentage", "status", "health", "plugged")}
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
         pass
     return None
 
