@@ -29,8 +29,8 @@ jobs:
           python-version: "3.15"
       - name: Update README dashboard
         env:
-          GITHUB_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 scripts/update_readme_dashboard.py
       - name: Commit only if changed
         run: |
