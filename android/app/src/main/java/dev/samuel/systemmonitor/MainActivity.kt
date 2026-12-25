@@ -8,20 +8,18 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.Sensor
-import android.hardware.SensorManager
+import android.graphics.Color
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.BatteryManager
+import android.os.Bundle
+import android.os.PowerManager
 import android.os.StatFs
 import android.net.TrafficStats
 import android.content.IntentFilter
-import android.os.Bundle
-import android.os.PowerManager
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
-import android.graphics.Color
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -30,106 +28,117 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
-import java.io.File
+import rikka.shizuku.Shizuku
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private lateinit var details: TextView
-    private lateinit var actions: LinearLayout
-    private lateinit var gameActions: LinearLayout
+    private lateinit var metrics: TextView
+    private lateinit var permissions: TextView
+    private lateinit var integrations: TextView
     private var wakeLock: PowerManager.WakeLock? = null
     private var installReferrerText = "Consultando…"
-    private var thermalStatusText = "Não disponível neste Android"
-    private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
+    private var shizukuPermissionGranted = false
+    private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+        if (requestCode == SHIZUKU_REQUEST_CODE) {
+            shizukuPermissionGranted = grantResult == PackageManager.PERMISSION_GRANTED
+            refreshDashboard()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 28, 24, 24)
-            setBackgroundColor(Color.rgb(16, 20, 30))
+            setPadding(22, 26, 22, 28)
+            setBackgroundColor(Color.rgb(10, 15, 27))
         }
         root.addView(TextView(this).apply {
-            text = "SYSTEM MONITOR 1.26.10.1"
-            textSize = 24f
-            setTextColor(Color.WHITE)
-        })
-        details = TextView(this).apply {
-            textSize = 14f
-            setTextColor(Color.rgb(210, 220, 235))
-            setPadding(0, 18, 0, 18)
-        }
-        root.addView(details)
-        actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(actions)
-        root.addView(TextView(this).apply {
-            text = "GAME BOOSTER"
-            textSize = 20f
-            setTextColor(Color.rgb(120, 190, 255))
-            setPadding(0, 24, 0, 8)
+            text = "SYSTEM MONITOR"
+            textSize = 26f
+            setTextColor(Color.rgb(110, 190, 255))
+            setPadding(0, 4, 0, 2)
         })
         root.addView(TextView(this).apply {
-            text = "Atalhos para jogos instalados e monitoramento básico. O Android controla CPU/GPU e temperatura; este módulo não promete aumento artificial de FPS."
+            text = "v1.26.11.1  •  Android dashboard"
             textSize = 13f
-            setTextColor(Color.rgb(170, 185, 205))
+            setTextColor(Color.rgb(150, 165, 190))
+            setPadding(0, 0, 0, 20)
         })
-        gameActions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(gameActions)
-        setContentView(ScrollView(this).apply { addView(root) })
 
-        if (Build.VERSION.SDK_INT >= 33) requestPermissionsCompat(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
-        addAction("Atualizar painel") { refreshInfo() }
-        addAction("Abrir Game Booster · 15 ferramentas") { startActivity(Intent(this, GameBoosterActivity::class.java)) }
-        addAction("Atualizar lista de jogos") { loadGames() }
-        addAction("Estatísticas de uso (últimas 24 horas)") { showUsageStats() }
-        addAction("Autorizar estatísticas de uso") { openUsageAccessSettings() }
-        addAction("Conectar ao Termux") {
-            Toast.makeText(this, TermuxBridge.connect(this), Toast.LENGTH_LONG).show()
-            refreshInfo()
-        }
-        addAction("Atualizar status Termux") { refreshInfo() }
-        TermuxBridge.availableTasks().forEach { task ->
-            addAction("Termux: " + task.title) {
-                Toast.makeText(this, TermuxBridge.runTask(this, task.id), Toast.LENGTH_LONG).show()
-                refreshInfo()
-            }
-        }
-        addAction("Testar vibração") { vibrate() }
-        addAction("Abrir seletor seguro de arquivos") { openDocumentPicker() }
-        addAction("Abrir otimização de bateria") { openBatterySettings() }
-        addAction("Manter CPU ativa: alternar (máx. 10 min)") { toggleWakeLock() }
-        addAction("Iniciar monitoramento em primeiro plano") { startMonitor() }
-        addAction("Parar monitoramento") {
+        addSection(root, "VISÃO GERAL")
+        metrics = addPanel(root, "Carregando métricas…")
+        addSection(root, "PERMISSÕES E ACESSOS")
+        permissions = addPanel(root, "Verificando permissões…")
+        addButton(root, "Autorizar reconhecimento de atividade") { requestActivityRecognition() }
+        addButton(root, "Abrir acesso às estatísticas de uso") { openUsageAccessSettings() }
+        addButton(root, "Solicitar exceção de otimização de bateria") { openBatterySettings() }
+        addButton(root, "Testar vibração") { vibrate() }
+        addButton(root, "Selecionar arquivo com acesso seguro") { openDocumentPicker() }
+
+        addSection(root, "REDE E DISPOSITIVO")
+        addButton(root, "Abrir controles de Wi-Fi") { openWifiControls() }
+        addButton(root, "Atualizar painel") { refreshDashboard() }
+        addButton(root, "Iniciar monitoramento em primeiro plano") { startMonitor() }
+        addButton(root, "Parar monitoramento") {
             stopService(Intent(this, MonitorForegroundService::class.java))
-            refreshInfo()
+            refreshDashboard()
         }
-        loadGames()
-        registerThermalListener()
-        refreshInfo()
+        addButton(root, "Manter CPU ativa por até 10 minutos") { toggleWakeLock() }
+        addButton(root, "Abrir Game Booster") { startActivity(Intent(this, GameBoosterActivity::class.java)) }
+
+        addSection(root, "INTEGRAÇÕES PRIVILEGIADAS")
+        integrations = addPanel(root, "Verificando Shizuku, Sui e gerenciadores…")
+        addButton(root, "Solicitar autorização Shizuku/Sui") { requestShizukuPermission() }
+        addButton(root, "Abrir informações do Shizuku") {
+            openAppDetails(SHIZUKU_PACKAGE)
+        }
+        addButton(root, "Atualizar estado das integrações") { refreshDashboard() }
+        addSection(root, "PRIVACIDADE")
+        root.addView(TextView(this).apply {
+            text = "O monitoramento é local. Acesso a estatísticas, bateria e recursos especiais depende de autorização explícita. O aplicativo não executa comandos root, não altera o kernel e não coleta localização ou conteúdo de arquivos."
+            textSize = 12f
+            setTextColor(Color.rgb(145, 160, 185))
+            setPadding(2, 8, 2, 18)
+        })
+        setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST_CODE)
+        }
         readInstallReferrer()
+        refreshDashboard()
     }
 
+    private fun addSection(root: LinearLayout, title: String) {
+        root.addView(TextView(this).apply {
+            text = title
+            textSize = 14f
+            setTextColor(Color.rgb(95, 175, 255))
+            setPadding(0, 20, 0, 8)
+        })
+    }
 
-    private fun registerThermalListener() {
-        if (Build.VERSION.SDK_INT >= 29) {
-            val manager = getSystemService(Context.POWER_SERVICE) as PowerManager
-            thermalListener = PowerManager.OnThermalStatusChangedListener { status ->
-                thermalStatusText = thermalStatusLabel(status)
-                runOnUiThread { refreshInfo() }
-            }
-            manager.addThermalStatusListener(mainExecutor, thermalListener!!)
+    private fun addPanel(root: LinearLayout, value: String): TextView {
+        val panel = TextView(this).apply {
+            text = value
+            textSize = 13f
+            setTextColor(Color.rgb(220, 230, 245))
+            setPadding(16, 15, 16, 15)
+            setBackgroundColor(Color.rgb(24, 33, 50))
         }
+        root.addView(panel)
+        return panel
     }
 
-    private fun thermalStatusLabel(status: Int): String = when (status) {
-        PowerManager.THERMAL_STATUS_NONE -> "Normal"
-        PowerManager.THERMAL_STATUS_LIGHT -> "Leve"
-        PowerManager.THERMAL_STATUS_MODERATE -> "Moderado"
-        PowerManager.THERMAL_STATUS_SEVERE -> "Elevado"
-        PowerManager.THERMAL_STATUS_CRITICAL -> "Crítico"
-        PowerManager.THERMAL_STATUS_EMERGENCY -> "Emergência"
-        PowerManager.THERMAL_STATUS_SHUTDOWN -> "Desligamento térmico"
-        else -> "Desconhecido"
+    private fun addButton(root: LinearLayout, label: String, action: () -> Unit) {
+        root.addView(Button(this).apply {
+            text = label
+            isAllCaps = false
+            setOnClickListener { action() }
+        })
     }
 
     private fun hasUsageAccess(): Boolean {
@@ -138,123 +147,168 @@ class MainActivity : Activity() {
         return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
     }
 
+    private fun refreshDashboard() {
+        if (!::metrics.isInitialized) return
+        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memory = ActivityManager.MemoryInfo().also { activityManager.getMemoryInfo(it) }
+        val totalMb = memory.totalMem / 1048576L
+        val usedMb = (memory.totalMem - memory.availMem) / 1048576L
+        val ramPercent = if (totalMb > 0) usedMb * 100 / totalMb else 0
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val batteryPercent = if (level >= 0 && scale > 0) level * 100 / scale else -1
+        val charging = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) in
+            listOf(BatteryManager.BATTERY_STATUS_CHARGING, BatteryManager.BATTERY_STATUS_FULL)
+        val storage = try {
+            val fs = StatFs(filesDir.absolutePath)
+            val total = fs.totalBytes
+            val used = (total - fs.availableBytes).coerceAtLeast(0)
+            String.format(Locale.getDefault(), "%.2f / %.2f GB", used / 1.0e9, total / 1.0e9)
+        } catch (_: Exception) { "Indisponível" }
+        val rx = TrafficStats.getTotalRxBytes()
+        val tx = TrafficStats.getTotalTxBytes()
+        val network = if (rx >= 0 && tx >= 0) "↓ ${rx / 1048576} MB  ↑ ${tx / 1048576} MB" else "Indisponível"
+        val wifi = try {
+            @Suppress("DEPRECATION")
+            if ((getSystemService(Context.WIFI_SERVICE) as WifiManager).isWifiEnabled) "Ligado" else "Desligado"
+        } catch (_: SecurityException) { "Indisponível" }
+        val native = try { NativeBridge.getNativeSystemInfo() } catch (_: LinkageError) { "Indisponível" }
+        metrics.text = """
+            Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
+            Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
+            ABI: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
+            CPU: ${Runtime.getRuntime().availableProcessors()} núcleos lógicos
+            RAM: $usedMb / $totalMb MB ($ramPercent%)
+            Armazenamento privado do app: $storage
+            Bateria: ${if (batteryPercent >= 0) "$batteryPercent%" else "Indisponível"} · ${if (charging) "Carregando" else "Desconectada"}
+            Rede acumulada do dispositivo: $network
+            Wi-Fi: $wifi
+            Uptime: ${android.os.SystemClock.elapsedRealtime() / 60000L} min
+            Biblioteca nativa: $native
+            Install Referrer: $installReferrerText
+        """.trimIndent()
+
+        val activityPermission = Build.VERSION.SDK_INT < 29 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+        val batteryExempt = Build.VERSION.SDK_INT < 23 ||
+            (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+        val notification = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        permissions.text = """
+            Internet: concedida pela instalação
+            Estado da rede/Wi-Fi: leitura disponível
+            Estatísticas de uso: ${if (hasUsageAccess()) "Autorizado" else "Aguardando autorização nas Configurações"}
+            Reconhecimento de atividade: ${if (activityPermission) "Autorizado/não exigido" else "Não autorizado"}
+            Notificações: ${if (notification) "Autorizadas/não exigidas" else "Não autorizadas"}
+            Otimização de bateria: ${if (batteryExempt) "Ignorada" else "Ativa"}
+            WakeLock: ${wakeLock?.isHeld == true}
+            Armazenamento: seletor SAF, somente itens escolhidos
+        """.trimIndent()
+        integrations.text = integrationStatus()
+    }
+
+    private fun integrationStatus(): String {
+        val shizukuInstalled = packageInstalled(SHIZUKU_PACKAGE)
+        val kernelSu = packageInstalled("me.weishu.kernelsu")
+        val apatch = packageInstalled("me.bmax.apatch")
+        val superSu = packageInstalled("eu.chainfire.supersu")
+        val binder = try { Shizuku.pingBinder() } catch (_: Exception) { false }
+        val permission = binder && try { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (_: Exception) { false }
+        shizukuPermissionGranted = permission || shizukuPermissionGranted
+        return """
+            Shizuku instalado: ${if (shizukuInstalled) "Sim" else "Não detectado"}
+            Binder Shizuku/Sui: ${if (binder) "Conectado" else "Desconectado"}
+            Autorização Shizuku: ${if (permission || shizukuPermissionGranted) "Concedida" else "Pendente"}
+            KernelSU: ${if (kernelSu) "Gerenciador detectado" else "Não detectado"}
+            APatch: ${if (apatch) "Gerenciador detectado" else "Não detectado"}
+            SU/SuperSU: ${if (superSu) "Gerenciador detectado" else "Não detectado"}
+            Nota: detectar um gerenciador não significa que o System Monitor recebeu acesso root.
+        """.trimIndent()
+    }
+
+    private fun packageInstalled(name: String): Boolean = try {
+        if (Build.VERSION.SDK_INT >= 33) packageManager.getPackageInfo(name, PackageManager.PackageInfoFlags.of(0))
+        else @Suppress("DEPRECATION") packageManager.getPackageInfo(name, 0)
+        true
+    } catch (_: Exception) { false }
+
+    private fun requestShizukuPermission() {
+        try {
+            if (!Shizuku.pingBinder()) {
+                Toast.makeText(this, "Inicie Shizuku ou Sui e autorize o aplicativo por lá.", Toast.LENGTH_LONG).show()
+                return
+            }
+            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "A autorização Shizuku já está concedida.", Toast.LENGTH_SHORT).show()
+            } else {
+                Shizuku.requestPermission(SHIZUKU_REQUEST_CODE)
+            }
+        } catch (_: Exception) {
+            Toast.makeText(this, "Shizuku/Sui ainda não está disponível.", Toast.LENGTH_LONG).show()
+        }
+        refreshDashboard()
+    }
+
+    private fun requestActivityRecognition() {
+        if (Build.VERSION.SDK_INT >= 29 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), ACTIVITY_REQUEST_CODE)
+        } else {
+            Toast.makeText(this, "Permissão já concedida ou não exigida nesta versão.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun openUsageAccessSettings() {
         try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-        catch (_: Exception) { Toast.makeText(this, "Configuração de acesso de uso indisponível.", Toast.LENGTH_LONG).show() }
+        catch (_: Exception) { Toast.makeText(this, "Acesso de uso indisponível neste Android.", Toast.LENGTH_LONG).show() }
     }
 
-    private fun showUsageStats() {
-        if (!hasUsageAccess()) {
-            Toast.makeText(this, "Autorize Estatísticas de uso nas configurações do Android.", Toast.LENGTH_LONG).show()
-            openUsageAccessSettings()
-            return
-        }
-        val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val end = System.currentTimeMillis()
-        val start = end - 24L * 60L * 60L * 1000L
-        val rows = usage.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
-            .filter { it.totalTimeInForeground > 0L }.sortedByDescending { it.totalTimeInForeground }.take(8)
-        val report = if (rows.isEmpty()) "Nenhuma estatística disponível para as últimas 24 horas." else rows.joinToString("\n") {
-            val minutes = it.totalTimeInForeground / 60000L
-            "${it.packageName}: ${minutes / 60} h ${minutes % 60} min"
-        }
-        details.append("\n\nUSO DE APLICATIVOS — ÚLTIMAS 24 HORAS\n$report")
-    }
-
-    private fun loadGames() {
-        gameActions.removeAllViews()
-        val header = TextView(this).apply {
-            text = "Jogos reconhecidos pelo Android"
-            textSize = 15f
-            setTextColor(Color.WHITE)
-            setPadding(0, 12, 0, 8)
-        }
-        gameActions.addView(header)
-        if (Build.VERSION.SDK_INT < 26) {
-            gameActions.addView(TextView(this).apply {
-                text = "A classificação automática de jogos exige Android 8 ou superior."
-                setTextColor(Color.LTGRAY)
+    private fun openBatterySettings() {
+        if (Build.VERSION.SDK_INT < 23) return
+        try {
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = android.net.Uri.parse("package:$packageName")
             })
-            return
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val games = packageManager.queryIntentActivities(launcher, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .filter { it.activityInfo.applicationInfo.category == android.content.pm.ApplicationInfo.CATEGORY_GAME }
-            .distinctBy { it.activityInfo.packageName }
-            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
-        if (games.isEmpty()) {
-            gameActions.addView(TextView(this).apply {
-                text = "Nenhum jogo foi identificado automaticamente. A lista depende da categoria informada por cada aplicativo."
-                setTextColor(Color.LTGRAY)
-                textSize = 13f
-            })
-            return
-        }
-        games.forEach { item ->
-            val label = item.loadLabel(packageManager).toString()
-            gameActions.addView(Button(this).apply {
-                text = "▶  $label"
-                setOnClickListener {
-                    val launch = Intent(Intent.ACTION_MAIN).apply {
-                        component = android.content.ComponentName(item.activityInfo.packageName, item.activityInfo.name)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    try { startActivity(launch) }
-                    catch (_: Exception) {
-                        Toast.makeText(this@MainActivity, "Não foi possível abrir $label", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            })
-        }
-        gameActions.addView(TextView(this).apply {
-            text = "${games.size} jogo(s) encontrado(s). O botão abre o jogo escolhido; não encerra processos nem altera configurações protegidas do sistema."
-            textSize = 12f
-            setTextColor(Color.rgb(170, 185, 205))
-            setPadding(0, 8, 0, 12)
-        })
     }
 
-    private fun addAction(label: String, action: () -> Unit) {
-        actions.addView(Button(this).apply { text = label; setOnClickListener { action() } })
+    private fun openWifiControls() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            try { startActivity(Intent(Settings.Panel.ACTION_WIFI)) }
+            catch (_: Exception) { startActivity(Intent(Settings.ACTION_WIFI_SETTINGS)) }
+        } else {
+            @Suppress("DEPRECATION")
+            val wifi = getSystemService(Context.WIFI_SERVICE) as WifiManager
+            @Suppress("DEPRECATION")
+            val changed = wifi.setWifiEnabled(!wifi.isWifiEnabled)
+            Toast.makeText(this, if (changed) "Solicitação de alteração do Wi-Fi enviada." else "O Android não permitiu alterar o Wi-Fi.", Toast.LENGTH_LONG).show()
+        }
+        refreshDashboard()
     }
 
-    private fun requestPermissionsCompat(perms: Array<String>, code: Int) {
-        val needed = perms.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
-        if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), code) else refreshInfo()
+    private fun openAppDetails(packageName: String) {
+        try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName"))) }
+        catch (_: Exception) { Toast.makeText(this, "Informações do aplicativo indisponíveis.", Toast.LENGTH_SHORT).show() }
     }
 
     private fun vibrate() {
         if (Build.VERSION.SDK_INT >= 31) {
-            val manager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            manager.defaultVibrator.vibrate(android.os.VibrationEffect.createOneShot(180, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+            (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                .vibrate(android.os.VibrationEffect.createOneShot(160, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
         } else {
             @Suppress("DEPRECATION")
             val vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
-            if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(android.os.VibrationEffect.createOneShot(180, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
-            else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(180)
-            }
+            if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(android.os.VibrationEffect.createOneShot(160, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+            else { @Suppress("DEPRECATION") vibrator.vibrate(160) }
         }
     }
 
     private fun openDocumentPicker() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-        }
-        startActivityForResult(intent, 103)
-    }
-
-    private fun openBatterySettings() {
-        if (Build.VERSION.SDK_INT >= 23) {
-            val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = android.net.Uri.parse("package:$packageName")
-            }
-            try { startActivity(request) }
-            catch (_: Exception) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-        }
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
+        startActivityForResult(intent, FILE_REQUEST_CODE)
     }
 
     private fun toggleWakeLock() {
@@ -268,118 +322,61 @@ class MainActivity : Activity() {
                 acquire(10 * 60 * 1000L)
             }
         }
-        refreshInfo()
+        refreshDashboard()
     }
 
     private fun startMonitor() {
-        ContextCompat.startForegroundService(this, Intent(this, MonitorForegroundService::class.java))
-    }
-
-    private fun refreshInfo() {
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val memory = ActivityManager.MemoryInfo().also { activityManager.getMemoryInfo(it) }
-        val wifiState = try {
-            @Suppress("DEPRECATION")
-            if (wifi.isWifiEnabled) "Ligado" else "Desligado"
-        } catch (_: SecurityException) {
-            "Indisponível"
-        }
-        val sensors = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        val bodySensor = sensors.getDefaultSensor(Sensor.TYPE_HEART_RATE) != null
-        val ir = packageManager.hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)
-        val batteryExempt = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
-        val nativeInfo = try { NativeBridge.getNativeSystemInfo() } catch (error: LinkageError) { "Indisponível (${error.javaClass.simpleName})" }
-        val totalMb = memory.totalMem / (1024 * 1024)
-        val availableMb = memory.availMem / (1024 * 1024)
-        val usedMb = totalMb - availableMb
-        val ramPercent = if (totalMb > 0) usedMb * 100 / totalMb else 0
-        val storageSummary = try {
-            val stats = StatFs(filesDir.absolutePath)
-            val total = stats.totalBytes
-            val used = (total - stats.availableBytes).coerceAtLeast(0)
-            val percent = if (total > 0) used * 100 / total else 0
-            String.format(Locale.getDefault(), "%.1f / %.1f GB (%d%%)", used / 1073741824.0, total / 1073741824.0, percent)
-        } catch (_: Exception) { "Indisponível" }
-        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val batteryLevel = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val batteryScale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        val batteryStatus = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-        val batteryPercent = if (batteryLevel >= 0 && batteryScale > 0) batteryLevel * 100 / batteryScale else -1
-        val charging = batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING || batteryStatus == BatteryManager.BATTERY_STATUS_FULL
-        val rx = TrafficStats.getTotalRxBytes()
-        val tx = TrafficStats.getTotalTxBytes()
-        val traffic = if (rx >= 0 && tx >= 0) "Recebido: ${rx / 1048576} MB · Enviado: ${tx / 1048576} MB" else "Indisponível"
-        val sensorCount = sensors.getSensorList(Sensor.TYPE_ALL).size
-        val uptime = android.os.SystemClock.elapsedRealtime() / 60000L
-        details.text = """
-            Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}
-            Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
-            Arquitetura: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "Indisponível"}
-            Biblioteca nativa C++: $nativeInfo
-            Núcleos lógicos: ${Runtime.getRuntime().availableProcessors()}
-            RAM: ${usedMb} MB usados / ${totalMb} MB ($ramPercent%)
-            Armazenamento interno: $storageSummary
-            Bateria: ${if (batteryPercent >= 0) "$batteryPercent%" else "Indisponível"} · ${if (charging) "Carregando" else "Não carregando"}
-            Temperatura da bateria: ${battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)?.let { if (it >= 0) String.format(Locale.getDefault(), "%.1f °C", it / 10.0) else "Indisponível" } ?: "Indisponível"}
-            Estado térmico do sistema: $thermalStatusText
-            Acesso às estatísticas de uso: ${if (hasUsageAccess()) "Autorizado" else "Não autorizado"}
-            Tempo ligado: ${uptime / 60} h ${uptime % 60} min
-            Sensores detectados: $sensorCount
-            Tráfego acumulado: $traffic
-            Wi-Fi: $wifiState
-            Sensor cardíaco: ${if (bodySensor) "Hardware presente" else "Não detectado"}
-            Infravermelho: ${if (ir) "Hardware presente" else "Não detectado"}
-            Otimização de bateria ignorada: $batteryExempt
-            WakeLock: ${wakeLock?.isHeld == true}
-            Install Referrer: $installReferrerText
-            Termux: ${TermuxBridge.statusSummary(this)}
-            Shizuku/root: integração não ativada nesta versão
-        """.trimIndent()
+        try { ContextCompat.startForegroundService(this, Intent(this, MonitorForegroundService::class.java)) }
+        catch (error: Exception) { Toast.makeText(this, "Não foi possível iniciar: ${error.javaClass.simpleName}", Toast.LENGTH_LONG).show() }
     }
 
     private fun readInstallReferrer() {
-        val client = InstallReferrerClient.newBuilder(this).build()
-        client.startConnection(object : InstallReferrerStateListener {
-            override fun onInstallReferrerSetupFinished(responseCode: Int) {
-                installReferrerText = if (responseCode == InstallReferrerClient.InstallReferrerResponse.OK) {
-                    try { client.installReferrer.installReferrer.take(120).ifBlank { "Sem dados" } }
-                    catch (_: Exception) { "Indisponível" }
-                } else "Não fornecido pela loja"
-                client.endConnection()
-                runOnUiThread { refreshInfo() }
-            }
-            override fun onInstallReferrerServiceDisconnected() { installReferrerText = "Conexão encerrada" }
-        })
+        try {
+            val client = InstallReferrerClient.newBuilder(this).build()
+            client.startConnection(object : InstallReferrerStateListener {
+                override fun onInstallReferrerSetupFinished(responseCode: Int) {
+                    installReferrerText = if (responseCode == InstallReferrerClient.InstallReferrerResponse.OK) {
+                        try { client.installReferrer.installReferrer.take(100).ifBlank { "Sem dados" } }
+                        catch (_: Exception) { "Indisponível" }
+                    } else "Não fornecido pela loja"
+                    client.endConnection()
+                    runOnUiThread { refreshDashboard() }
+                }
+                override fun onInstallReferrerServiceDisconnected() { installReferrerText = "Conexão encerrada" }
+            })
+        } catch (_: Exception) { installReferrerText = "Indisponível" }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        refreshInfo()
+        refreshDashboard()
     }
 
     @Deprecated("Activity result callback retained for Android 6 compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 103 && resultCode == RESULT_OK) {
-            details.append("\nArquivo selecionado: acesso concedido somente ao item escolhido.")
+        if (requestCode == FILE_REQUEST_CODE && resultCode == RESULT_OK) {
+            Toast.makeText(this, "Acesso concedido somente ao arquivo escolhido.", Toast.LENGTH_SHORT).show()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        if (::details.isInitialized) refreshInfo()
+        if (::metrics.isInitialized) refreshDashboard()
     }
 
     override fun onDestroy() {
-        if (Build.VERSION.SDK_INT >= 29) {
-            val manager = getSystemService(Context.POWER_SERVICE) as PowerManager
-            thermalListener?.let { manager.removeThermalStatusListener(it) }
-        }
-        thermalListener = null
+        Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         super.onDestroy()
+    }
+
+    companion object {
+        private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        private const val SHIZUKU_REQUEST_CODE = 2101
+        private const val ACTIVITY_REQUEST_CODE = 2102
+        private const val NOTIFICATION_REQUEST_CODE = 2103
+        private const val FILE_REQUEST_CODE = 2104
     }
 }
