@@ -55,7 +55,25 @@ jobs:
       - name: Install PySide6 native runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libxkbcommon0
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 lua5.4 rustc cargo
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          check-latest: true
+      - name: Compile and test the Rust native ABI facade
+        run: |
+          cargo test --locked --manifest-path rust/system-monitor-core/Cargo.toml
+          cargo check --locked --manifest-path rust/system-monitor-core/Cargo.toml --features native-ffi
+      - name: Compile and test the Java metrics layer
+        run: |
+          mkdir -p "$RUNNER_TEMP/java-metrics"
+          javac -d "$RUNNER_TEMP/java-metrics" android/wear/src/main/java/dev/samuel/systemmonitor/MetricFormatter.java tests/java/MetricFormatterTest.java
+          java -cp "$RUNNER_TEMP/java-metrics" MetricFormatterTest
+      - name: Validate and run the Lua 5.4 extension
+        run: |
+          luac5.4 -p extensions/lua/system_monitor.lua scripts/lua/host.lua tests/lua/test_system_monitor.lua
+          lua5.4 tests/lua/test_system_monitor.lua
       - run: python -m pip install -r requirements.txt -r requirements-desktop.txt
       - run: python -m compileall -q core desktop system_info.py
       - run: sh -n scripts/system-report.sh
