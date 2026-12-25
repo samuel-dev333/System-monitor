@@ -74,7 +74,7 @@ def prepare_release(version: str, commit: str, artifacts_dir: Path, sbom_path: P
     report.extend(f"- {name}" for name in expected)
     report.extend(["- SBOM-python.cdx.json", "", "## Limitations", "",
         "CI validates build completion, package structure, metadata and declared binary architectures. "
-        "It does not prove execution on every physical device. Android/ChromeOS hardware tests and "
+        "It does not prove execution on every physical device. Android/Wear OS/ChromeOS hardware tests and "
         "platform-specific production code signing remain separate tasks.", ""])
     (artifacts_dir / "RELEASE-VALIDATION.md").write_text("\n".join(report), encoding="utf-8")
     notes_path.parent.mkdir(parents=True, exist_ok=True)
