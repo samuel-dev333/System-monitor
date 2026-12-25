@@ -903,9 +903,11 @@ jobs:
             case "$density" in
               mdpi) size=48 ;; hdpi) size=72 ;; xhdpi) size=96 ;; xxhdpi) size=144 ;; xxxhdpi) size=192 ;;
             esac
-            mkdir -p "android/app/src/main/res/mipmap-$density"
-            rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
-            rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+            for module in app wear; do
+              mkdir -p "android/$module/src/main/res/mipmap-$density"
+              rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher.png"
+              rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher_round.png"
+            done
           done
       - name: Build Android Kotlin for CodeQL
         if: matrix.language == 'java-kotlin'
