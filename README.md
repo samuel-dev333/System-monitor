@@ -126,7 +126,7 @@ The Windows Forms app targets .NET 10 LTS. The Build workflow installs the lates
 
 ## Native hardware ABI
 
-The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) implemented in C and wrapped by the C++17 facade. It reads CPU utilization, logical processor count, RAM, uptime and platform identity through read-only OS/kernel interfaces (`/proc` and `sysinfo` on Linux and Android; Windows system APIs on Windows). Android calls the same implementation through JNI. Windows C# calls the exported ABI through `DllImport`/`P/Invoke`; the architecture-matched native DLL is embedded in each single-file EXE. There is no project-specific data translator between C, C++ and C#. Kernel drivers and OS permissions remain the hardware access boundary. GPU telemetry is not claimed by this ABI yet.
+The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) implemented in C and wrapped by the C++17 facade. It reads CPU utilization, logical processor count, RAM, uptime and platform identity through read-only OS/kernel interfaces (`/proc` and `sysinfo` on Linux and Android; Windows system APIs on Windows). Android calls the same implementation through JNI. Windows C# calls the exported ABI through `DllImport`/`P/Invoke`; the architecture-matched native DLL is embedded in each single-file EXE. There is no project-specific data translator between these languages: JNI, P/Invoke and the shared C ABI define their boundaries. Kernel drivers and OS permissions remain the hardware access boundary. GPU telemetry is not claimed by this ABI yet.
 
 ## Android integrations
 
@@ -142,7 +142,7 @@ Release assets include platform packages, SHA256SUMS, a JSON release manifest, a
 
 Checksums detect file changes when the checksum source is trusted. GitHub provenance is not the same as Android production signing or Windows Authenticode signing. The Android workflow currently produces a debug APK unless a separately configured production-signing process is added.
 
-CI package checks do not prove runtime compatibility on every physical device. Android and ChromeOS hardware tests remain necessary.
+CI package checks do not prove runtime compatibility on every physical device. Android, Wear OS and ChromeOS hardware tests remain necessary.
 
 See docs/RELEASE_ENGINEERING.md, docs/ROADMAP-0.5.8.md and docs/SECURITY-TOOLCHAIN.md. Roadmap and extension-system proposals are not represented as shipped until implemented and tested. See docs/EXTENSIONS-AND-BUILD.md for the extension and packaging design.
 
@@ -178,7 +178,7 @@ The proposed extension architecture, trust model, SDK, build profiles and additi
 
 ## GitHub Packages (OCI)
 
-CI publishes three independent OCI artifacts to GHCR, without adding ZIPs to GitHub Releases:
+CI publishes four independent OCI artifacts to GHCR, without adding ZIPs to GitHub Releases:
 
 | Platform | Package | ZIP contents |
 |---|---|---|
