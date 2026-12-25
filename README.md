@@ -108,7 +108,7 @@ Linux x86_64 and ARM64 desktop packages use the native PySide6 interface. Run it
 
 ## Android
 
-The Android phone/tablet app uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The Build workflow also compiles the standalone Wear OS module against the same stable Android SDK/NDK toolchain. It uploads two separate APK assets: the universal Android APK and the Wear OS APK. Windows and Linux builds are also published as separate, directly downloadable files (EXE, DEB and AppImage), not archive bundles.
+The Android phone/tablet app requires Android 7.0 (API 24) or newer because the supported Shizuku API requires API 24; it uses AGP 9.5.3, Gradle 9.9.4, JDK 17 and built-in Kotlin. The separate Wear OS app requires API 30 or newer. The Build workflow also compiles the standalone Wear OS module against the same stable Android SDK/NDK toolchain. It uploads two separate APK assets: the universal Android APK and the Wear OS APK. Windows and Linux builds are also published as separate, directly downloadable files (EXE, DEB and AppImage), not archive bundles.
 
 ## Wear OS
 
