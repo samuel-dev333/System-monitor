@@ -38,7 +38,7 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 | Publish platform ZIPs to GitHub Packages (OCI) | skipped | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160123030664) |
 | Prepare, verify and publish GitHub Release | skipped | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160123031056) |
 
-_Dashboard refreshed: 2026-12-25T13:45:16+00:00_
+_Dashboard refreshed: 2026-12-25T14:26:25+00:00_
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
 ## Versioning
