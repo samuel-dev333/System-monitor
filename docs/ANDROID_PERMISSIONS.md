@@ -1,25 +1,30 @@
-# Android permissions and capabilities — 1.26.10.1
+# Android permissions and capabilities — 1.26.11.1
 
-## Implemented
-- Read-only Wi-Fi enabled/disabled state through `ACCESS_WIFI_STATE`.
-- Optional app-usage summaries through `UsageStatsManager`; the user grants Usage Access manually in Android Settings.
+## Implemented in this update
+- Network access and network/Wi-Fi state inspection through normal Android permissions.
+- Wi-Fi settings panel on Android 10+; on Android 9 and older, the app may request a Wi-Fi state change through the legacy API. The operating system can still reject it.
+- Optional app-usage summaries through UsageStatsManager; the user grants Usage Access manually in Android Settings.
+- Activity Recognition runtime permission request on Android 10+; no continuous activity collection is started by this dashboard.
 - User-started foreground monitoring service with a persistent RAM notification.
-- User-controlled partial CPU wake lock with a ten-minute timeout; released when the Activity is destroyed.
+- User-controlled partial CPU wake lock with a ten-minute timeout.
 - Battery-optimization settings shortcut; the user makes the final choice.
 - Google Play Install Referrer integration, with a graceful unavailable state when the store does not provide data.
-- Vibration test.
-- Secure Storage Access Framework document picker; access is limited to the item the user selects.
-- Game Booster overlay through `SYSTEM_ALERT_WINDOW`; the user must authorize the overlay in Android Settings.
-- Read-only detection of available IR and heart-rate sensor hardware; no sensor measurements are collected.
+- Vibration test and secure Storage Access Framework document picker.
+- Shizuku/Sui API integration with explicit permission request and Binder state.
+- Read-only package detection for KernelSU, APatch and SuperSU manager packages. Detection does not prove root access is granted.
 
-## Not requested or not implemented
-- Location collection, nearby Wi-Fi scanning and body-sensor measurements are not implemented. Their permission prompts and manifest declarations were removed.
-- Boot receiver/autostart, package deletion and Wi-Fi configuration changes are not implemented; their unused permission declarations were removed.
-- Shizuku, Magisk and SU/root: no privileged command execution or root modification is implemented.
-- IR transmission: hardware presence is checked only; no IR emitter controller is implemented.
+## Explicit boundaries
+- No arbitrary shell, root or Shizuku commands are executed. No kernel or security settings are modified.
+- No Termux compatibility remains.
+- The app does not enumerate every running process; modern Android restricts cross-app process visibility.
+- Storage shown in the dashboard is the app-private data filesystem, not per-app usage across the device.
+- Traffic counters are device-wide cumulative counters exposed by Android, not per-app network accounting.
+- Install Referrer is a Play Store attribution API, not a runtime permission.
+- Boot auto-start is not enabled in this update; Android background-start and foreground-service restrictions require a separate, compliant opt-in implementation.
+- Activity Recognition is only permission-ready; no sensor stream or behavioral profiling is started.
 
 ## Android platform and privacy limits
-Android controls background service launches, notification visibility, Wi-Fi control, package removal, battery-exemption requests and special access. A permission declaration does not guarantee an operation is allowed. The foreground service starts only after the user taps its button. No location coordinates, health readings, file contents or privileged shell commands are collected.
+Android controls background service launches, notification visibility, Wi-Fi control, package visibility, battery-exemption requests and special access. A manifest declaration does not guarantee an operation is allowed. Shizuku and Sui must be installed and started by the user; their authorization is separate from ordinary Android permissions.
 
 ## Validation
-Compilation and device testing must be confirmed by a successful GitHub Actions run and actual device checks. CI success alone does not prove runtime compatibility on every Android device.
+Compilation, unit tests and physical-device checks must be confirmed independently. CI success alone does not prove runtime compatibility on every Android device.
