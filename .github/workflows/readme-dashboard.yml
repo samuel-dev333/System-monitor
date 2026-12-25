@@ -1,22 +1,23 @@
 name: README dashboard refresh
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
   schedule:
     - cron: "*/5 * * * *"
-  workflow_run:
-    workflows:
-      - System Monitor v1.26.12.1 builds and OCI packages (Android, Wear OS, Linux, Windows, ChromeOS)
-    types: [completed]
   workflow_dispatch:
 permissions:
-  contents: write
-  actions: read
+  contents: read
 concurrency:
   group: readme-dashboard-main
   cancel-in-progress: true
 jobs:
   refresh:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion != '')
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      actions: read
     steps:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
