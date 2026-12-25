@@ -3,6 +3,8 @@ name: System Monitor v1.26.11.1 builds and OCI packages (Android, Linux, Windows
 on:
   push:
     branches: ['**']
+    paths-ignore:
+      - README.md
   pull_request:
   workflow_dispatch:
 
