@@ -659,7 +659,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y file binutils dpkg-dev unzip
-      - name: Exclude the source SBOM artifact from the ten-package compatibility set
+      - name: Exclude the source SBOM artifact from the eleven-package compatibility set
         run: |
           python3 - <<'PY'
           from pathlib import Path
