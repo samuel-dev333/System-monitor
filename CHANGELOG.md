@@ -7,13 +7,13 @@
 - Add a Rust facade for the shared C hardware ABI, a Java formatter used by the Wear OS UI, and a bounded Lua 5.4 extension host with tests.
 - Keep Wear OS monitoring local and read-only, without location access, privileged commands, or a required phone companion.
 
-## 1.26.12.1
+## 1.26.11.1
 
 - Redesign the Android dashboard with grouped device metrics, permissions and integration status.
 - Add the official Shizuku/Sui API and explicit authorization status; detect KernelSU, APatch and SU manager packages without executing privileged commands.
 - Remove Termux integration and its manifest declarations and components.
 - Add Android network state, Wi-Fi settings entry point, activity-recognition permission flow and clearer battery/usage access controls.
-- Advance Android versionCode from 43 to 44 and synchronize active platform release identifiers to 1.26.12.1.
+- Advance Android versionCode from 43 to 44 and synchronize active platform release identifiers to 1.26.11.1.
 - Add the README build dashboard updater with event-driven refreshes and a five-minute scheduled refresh.
 
 ## 1.26.10.1
