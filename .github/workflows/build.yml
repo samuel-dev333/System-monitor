@@ -1,4 +1,4 @@
-name: System Monitor v1.26.12.1 builds and OCI packages (Android, Linux, Windows, ChromeOS)
+name: System Monitor v1.26.12.1 builds and OCI packages (Android, Wear OS, Linux, Windows, ChromeOS)
 
 on:
   push:
@@ -630,6 +630,7 @@ jobs:
           import xml.etree.ElementTree as ET
           ET.parse("assets/com.samueldev333.SystemMonitor.metainfo.xml")
           ET.parse("android/app/src/main/AndroidManifest.xml")
+          ET.parse("android/wear/src/main/AndroidManifest.xml")
           print("XML metadata and Android manifest are well-formed.")
           PY
           appstreamcli validate assets/com.samueldev333.SystemMonitor.metainfo.xml
