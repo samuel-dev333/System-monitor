@@ -30,3 +30,7 @@ The Android Gradle module pins NDK r30 and CMake 3.31.6 in its Gradle configurat
 ## .NET SDK
 
 The repository global.json pins .NET SDK 10.0.405 and disallows prerelease SDKs. The Windows and CodeQL jobs use the same SDK version.
+
+## Wear OS
+
+The standalone Wear OS module is built with the same AGP 9.5.3, Gradle 9.9.4, JDK 17, Android SDK Platform 36, NDK r30 and CMake 3.31.6 as the Android app. It builds the shared C/C++ metrics ABI through JNI and emits a separate APK. Its minimum API level is 30; physical-watch runtime validation remains required.

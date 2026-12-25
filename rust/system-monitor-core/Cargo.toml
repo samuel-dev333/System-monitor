@@ -1,0 +1,14 @@
+[package]
+name = "system-monitor-core"
+version = "1.26.12"
+edition = "2021"
+license = "MIT"
+description = "Rust-safe view and formatter for the System Monitor native C ABI"
+
+[lib]
+name = "system_monitor_core"
+path = "src/lib.rs"
+
+[features]
+default = []
+native-ffi = []

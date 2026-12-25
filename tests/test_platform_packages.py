@@ -23,9 +23,9 @@ class PlatformPackageTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_creates_three_valid_archives_with_manifests(self):
+    def test_creates_four_valid_archives_with_manifests(self):
         archives = create_platform_packages(self.inputs, self.outputs, self.version)
-        self.assertEqual(set(archives), {"Linux", "Android", "Windows"})
+        self.assertEqual(set(archives), {"Linux", "Android", "WearOS", "Windows"})
         for platform, archive in archives.items():
             with zipfile.ZipFile(archive) as bundle:
                 self.assertIsNone(bundle.testzip())

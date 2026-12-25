@@ -1,4 +1,4 @@
-name: System Monitor v1.26.11.1 builds and OCI packages (Android, Linux, Windows, ChromeOS)
+name: System Monitor v1.26.12.1 builds and OCI packages (Android, Wear OS, Linux, Windows, ChromeOS)
 
 on:
   push:
@@ -55,7 +55,25 @@ jobs:
       - name: Install PySide6 native runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libxkbcommon0
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 lua5.4 rustc cargo
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          check-latest: true
+      - name: Compile and test the Rust native ABI facade
+        run: |
+          cargo test --locked --manifest-path rust/system-monitor-core/Cargo.toml --features native-ffi
+          cargo check --locked --manifest-path rust/system-monitor-core/Cargo.toml --features native-ffi
+      - name: Compile and test the Java metrics layer
+        run: |
+          mkdir -p "$RUNNER_TEMP/java-metrics"
+          javac -d "$RUNNER_TEMP/java-metrics" android/wear/src/main/java/dev/samuel/systemmonitor/MetricFormatter.java tests/java/MetricFormatterTest.java
+          java -cp "$RUNNER_TEMP/java-metrics" MetricFormatterTest
+      - name: Validate and run the Lua 5.4 extension
+        run: |
+          luac5.4 -p extensions/lua/system_monitor.lua scripts/lua/host.lua tests/lua/test_system_monitor.lua
+          lua5.4 tests/lua/test_system_monitor.lua
       - run: python -m pip install -r requirements.txt -r requirements-desktop.txt
       - run: python -m compileall -q core desktop system_info.py
       - run: sh -n scripts/system-report.sh
@@ -123,7 +141,7 @@ jobs:
         run: ctest --test-dir build/native --output-on-failure
 
   android:
-    name: Android universal APK
+    name: Android and Wear OS APKs
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,13 +174,15 @@ jobs:
             case "$density" in
               mdpi) size=48 ;; hdpi) size=72 ;; xhdpi) size=96 ;; xxhdpi) size=144 ;; xxxhdpi) size=192 ;;
             esac
-            mkdir -p "android/app/src/main/res/mipmap-$density"
-            rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
-            rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+            for module in app wear; do
+              mkdir -p "android/$module/src/main/res/mipmap-$density"
+              rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher.png"
+              rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher_round.png"
+            done
           done
-      - name: Build one universal APK
+      - name: Build Android and Wear OS APKs
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon :app:assembleDebug :wear:assembleDebug
       - name: Verify universal APK and all four native ABIs
         shell: bash
         run: |
@@ -170,13 +190,30 @@ jobs:
           APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
           mkdir -p artifacts/android
-          cp "$APK" artifacts/android/System-monitor-v1.26.11.1.apk
-          python3 scripts/verify_android_apk.py artifacts/android/System-monitor-v1.26.11.1.apk
+          cp "$APK" artifacts/android/System-monitor-v1.26.12.1.apk
+          python3 scripts/verify_android_apk.py artifacts/android/System-monitor-v1.26.12.1.apk
+      - name: Verify standalone Wear OS APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find android/wear/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mkdir -p artifacts/wearos
+          cp "$APK" artifacts/wearos/System-monitor-v1.26.12.1-wearos.apk
+          python3 scripts/verify_wearos_apk.py artifacts/wearos/System-monitor-v1.26.12.1-wearos.apk
+          grep -Fq 'android.hardware.type.watch' android/wear/src/main/AndroidManifest.xml
+          grep -Fq 'com.google.android.wearable.standalone' android/wear/src/main/AndroidManifest.xml
+      - name: Upload standalone Wear OS APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: System-monitor-v1.26.12.1-wearos-apk
+          path: artifacts/wearos/System-monitor-v1.26.12.1-wearos.apk
+          if-no-files-found: error
       - name: Upload Android universal APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v1.26.11.1-android-universal
-          path: artifacts/android/System-monitor-v1.26.11.1.apk
+          name: System-monitor-v1.26.12.1-android-universal
+          path: artifacts/android/System-monitor-v1.26.12.1.apk
           if-no-files-found: error
 
   windows:
@@ -218,19 +255,19 @@ jobs:
           magick assets/icon-square-256.png -define icon:auto-resize=256,128,64,48,32,24,16 assets/system-monitor.ico
       - name: Publish single-file Windows executable with embedded logo
         shell: pwsh
-        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v1.26.11.1 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
+        run: dotnet publish dotnet/SystemMonitor.Windows/SystemMonitor.Windows.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=System-monitor-v1.26.12.1 -p:ApplicationIcon="$((Resolve-Path assets/system-monitor.ico).Path)" -o artifacts/windows/${{ matrix.arch }}
       - name: Rename Windows executable for release
         shell: pwsh
         run: |
-          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v1.26.11.1.exe"
-          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v1.26.11.1-${{ matrix.arch }}.exe"
+          $source = "artifacts/windows/${{ matrix.arch }}/System-monitor-v1.26.12.1.exe"
+          $target = "artifacts/windows/${{ matrix.arch }}/System-monitor-v1.26.12.1-${{ matrix.arch }}.exe"
           if (!(Test-Path $source)) { throw "Missing Windows executable: $source" }
           Move-Item $source $target
       - name: Upload Windows executable
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v1.26.11.1-windows-${{ matrix.arch }}
-          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v1.26.11.1-${{ matrix.arch }}.exe
+          name: System-monitor-v1.26.12.1-windows-${{ matrix.arch }}
+          path: artifacts/windows/${{ matrix.arch }}/System-monitor-v1.26.12.1-${{ matrix.arch }}.exe
           if-no-files-found: error
 
   linux:
@@ -271,17 +308,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt -r requirements-desktop.txt
       - name: Build native Linux desktop executable
-        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v1.26.11.1 desktop/main.py
+        run: pyinstaller --noconfirm --clean --onefile --name System-monitor-v1.26.12.1 desktop/main.py
       - name: Build Debian package
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           PKG="$PWD/pkgroot"
-          install -D -m 0755 dist/System-monitor-v1.26.11.1 "$PKG/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v1.26.12.1 "$PKG/usr/bin/System-monitor"
           install -D -m 0644 /dev/stdin "$PKG/DEBIAN/control" <<EOF
           Package: system-monitor
-          Version: 1.26.11.1
+          Version: 1.26.12.1
           Section: utils
           Priority: optional
           Architecture: ${{ matrix.deb_arch }}
@@ -302,15 +339,15 @@ jobs:
           Categories=System;Monitor;
           EOF
           install -D -m 0644 assets/com.samueldev333.SystemMonitor.metainfo.xml "$PKG/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
-          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v1.26.11.1-${{ matrix.arch }}.deb"
-          dpkg-deb --info "artifacts/System-monitor-v1.26.11.1-${{ matrix.arch }}.deb"
+          dpkg-deb --root-owner-group --build "$PKG" "artifacts/System-monitor-v1.26.12.1-${{ matrix.arch }}.deb"
+          dpkg-deb --info "artifacts/System-monitor-v1.26.12.1-${{ matrix.arch }}.deb"
       - name: Build AppImage
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p artifacts
           APPDIR="$PWD/AppDir"
-          install -D -m 0755 dist/System-monitor-v1.26.11.1 "$APPDIR/usr/bin/System-monitor"
+          install -D -m 0755 dist/System-monitor-v1.26.12.1 "$APPDIR/usr/bin/System-monitor"
           install -d "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
           cat > "$APPDIR/com.samueldev333.SystemMonitor.desktop" <<'EOF'
           [Desktop Entry]
@@ -339,19 +376,19 @@ jobs:
           chmod +x appimagetool
           ./appimagetool --appimage-extract
           test -x squashfs-root/AppRun
-          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun --runtime-file "$PWD/appimage-runtime" "$APPDIR" "artifacts/System-monitor-v1.26.11.1-${{ matrix.arch }}.AppImage"
-          file "artifacts/System-monitor-v1.26.11.1-${{ matrix.arch }}.AppImage"
+          ARCH=${{ matrix.appimage_arch }} squashfs-root/AppRun --runtime-file "$PWD/appimage-runtime" "$APPDIR" "artifacts/System-monitor-v1.26.12.1-${{ matrix.arch }}.AppImage"
+          file "artifacts/System-monitor-v1.26.12.1-${{ matrix.arch }}.AppImage"
       - name: Upload Linux DEB as an individual artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-${{ matrix.arch }}-deb
-          path: artifacts/System-monitor-v1.26.11.1-${{ matrix.arch }}.deb
+          name: System-monitor-v1.26.12.1-linux-${{ matrix.arch }}-deb
+          path: artifacts/System-monitor-v1.26.12.1-${{ matrix.arch }}.deb
           if-no-files-found: error
       - name: Upload Linux AppImage as an individual artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-${{ matrix.arch }}-appimage
-          path: artifacts/System-monitor-v1.26.11.1-${{ matrix.arch }}.AppImage
+          name: System-monitor-v1.26.12.1-linux-${{ matrix.arch }}-appimage
+          path: artifacts/System-monitor-v1.26.12.1-${{ matrix.arch }}.AppImage
           if-no-files-found: error
 
   linux-x86-32:
@@ -386,30 +423,30 @@ jobs:
             /opt/build-venv/bin/python -m pip install -r /src/requirements.txt
             cd /src
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v1.26.11.1 system_info.py
+              --name System-monitor-v1.26.12.1 system_info.py
             PKG=/tmp/system-monitor-pkg
-            install -D -m 0755 dist/System-monitor-v1.26.11.1 "$PKG/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v1.26.12.1 "$PKG/usr/bin/System-monitor"
             install -d "$PKG/DEBIAN"
-            printf '%s\n' 'Package: system-monitor' 'Version: 1.26.11.1' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
+            printf '%s\n' 'Package: system-monitor' 'Version: 1.26.12.1' 'Section: utils' 'Priority: optional' 'Architecture: i386' 'Maintainer: Samuel-Dev333' 'Description: System Monitor for Linux' ' Monitor CPU, memory, GPU and disk metrics.' > "$PKG/DEBIAN/control"
             install -d /src/artifacts
             install -d "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/256x256/apps"
             install -m 0644 /src/system-monitor.png "$PKG/usr/share/icons/hicolor/256x256/apps/system-monitor.png"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor system resources' 'Exec=/usr/bin/System-monitor' 'Icon=system-monitor' 'Terminal=true' 'Categories=System;Monitor;' > "$PKG/usr/share/applications/com.samueldev333.SystemMonitor.desktop"
             install -D -m 0644 /src/assets/com.samueldev333.SystemMonitor.metainfo.xml "$PKG/usr/share/metainfo/com.samueldev333.SystemMonitor.metainfo.xml"
-            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v1.26.11.1-x86.deb
-            dpkg-deb --info /src/artifacts/System-monitor-v1.26.11.1-x86.deb
+            dpkg-deb --root-owner-group --build "$PKG" /src/artifacts/System-monitor-v1.26.12.1-x86.deb
+            dpkg-deb --info /src/artifacts/System-monitor-v1.26.12.1-x86.deb
           CHROOT_SCRIPT
           sudo chroot "$ROOTFS" /bin/bash /build-i386.sh
           sudo rm "$ROOTFS/build-i386.sh"
           mkdir -p artifacts
-          sudo cp "$ROOTFS/src/artifacts/System-monitor-v1.26.11.1-x86.deb" artifacts/
-          file artifacts/System-monitor-v1.26.11.1-x86.deb
-          test -s artifacts/System-monitor-v1.26.11.1-x86.deb
+          sudo cp "$ROOTFS/src/artifacts/System-monitor-v1.26.12.1-x86.deb" artifacts/
+          file artifacts/System-monitor-v1.26.12.1-x86.deb
+          test -s artifacts/System-monitor-v1.26.12.1-x86.deb
       - name: Upload Linux x86 32-bit DEB
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-x86-deb
-          path: artifacts/System-monitor-v1.26.11.1-x86.deb
+          name: System-monitor-v1.26.12.1-linux-x86-deb
+          path: artifacts/System-monitor-v1.26.12.1-x86.deb
           if-no-files-found: error
 
   linux-x86-32-appimage:
@@ -452,9 +489,9 @@ jobs:
             cd /src
             mkdir -p /src/artifacts
             /opt/build-venv/bin/pyinstaller --noconfirm --clean --onefile \
-              --name System-monitor-v1.26.11.1 system_info.py
+              --name System-monitor-v1.26.12.1 system_info.py
             APPDIR=/src/AppDir
-            install -D -m 0755 dist/System-monitor-v1.26.11.1 "$APPDIR/usr/bin/System-monitor"
+            install -D -m 0755 dist/System-monitor-v1.26.12.1 "$APPDIR/usr/bin/System-monitor"
             mkdir -p "$APPDIR/usr/share/applications" "$APPDIR/usr/share/metainfo"
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=System Monitor' 'Comment=Monitor CPU, memory, GPU and disk usage' 'Exec=System-monitor' 'Icon=system-monitor' 'Terminal=true' 'Categories=System;Monitor;' > "$APPDIR/com.samueldev333.SystemMonitor.desktop"
             cp "$APPDIR/com.samueldev333.SystemMonitor.desktop" "$APPDIR/usr/share/applications/com.samueldev333.SystemMonitor.desktop"
@@ -482,15 +519,15 @@ jobs:
           APPIMAGETOOL="$RUNNER_TEMP/squashfs-root/AppRun"
           test -x "$APPIMAGETOOL"
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
-          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.11.1-x86.AppImage"
-          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.11.1-x86.AppImage"
-          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.11.1-x86.AppImage"
-          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.11.1-x86.AppImage"
+          ARCH=i686 "$APPIMAGETOOL" --runtime-file "$RUNNER_TEMP/runtime-i686" "$ROOTFS/src/AppDir" "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.12.1-x86.AppImage"
+          file "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.12.1-x86.AppImage"
+          test -s "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.12.1-x86.AppImage"
+          chmod +x "$GITHUB_WORKSPACE/artifacts/System-monitor-v1.26.12.1-x86.AppImage"
       - name: Upload Linux x86 32-bit AppImage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-x86-appimage
-          path: artifacts/System-monitor-v1.26.11.1-x86.AppImage
+          name: System-monitor-v1.26.12.1-linux-x86-appimage
+          path: artifacts/System-monitor-v1.26.12.1-x86.AppImage
           if-no-files-found: error
 
   chromeos-compatibility:
@@ -504,27 +541,27 @@ jobs:
       - name: Download Android APK
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v1.26.11.1-android-universal
+          name: System-monitor-v1.26.12.1-android-universal
           path: chromeos/android
       - name: Download Linux x86_64 DEB
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-x86_64-deb
+          name: System-monitor-v1.26.12.1-linux-x86_64-deb
           path: chromeos/linux-x86_64-deb
       - name: Download Linux x86_64 AppImage
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-x86_64-appimage
+          name: System-monitor-v1.26.12.1-linux-x86_64-appimage
           path: chromeos/linux-x86_64-appimage
       - name: Download Linux ARM64 DEB
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-arm64-deb
+          name: System-monitor-v1.26.12.1-linux-arm64-deb
           path: chromeos/linux-arm64-deb
       - name: Download Linux ARM64 AppImage
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: System-monitor-v1.26.11.1-linux-arm64-appimage
+          name: System-monitor-v1.26.12.1-linux-arm64-appimage
           path: chromeos/linux-arm64-appimage
       - name: Validate ChromeOS Android and Linux compatibility inputs
         shell: bash
@@ -532,15 +569,15 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y dpkg-dev file unzip
-          APK="chromeos/android/System-monitor-v1.26.11.1.apk"
+          APK="chromeos/android/System-monitor-v1.26.12.1.apk"
           test -s "$APK"
           python3 scripts/verify_android_apk.py "$APK"
           grep -Fq 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
           grep -Fq 'android:name="android.hardware.touchscreen" android:required="false"' android/app/src/main/AndroidManifest.xml
-          test "$(dpkg-deb -f chromeos/linux-x86_64-deb/System-monitor-v1.26.11.1-x86_64.deb Architecture)" = "amd64"
-          test "$(dpkg-deb -f chromeos/linux-arm64-deb/System-monitor-v1.26.11.1-arm64.deb Architecture)" = "arm64"
-          file chromeos/linux-x86_64-appimage/System-monitor-v1.26.11.1-x86_64.AppImage
-          file chromeos/linux-arm64-appimage/System-monitor-v1.26.11.1-arm64.AppImage
+          test "$(dpkg-deb -f chromeos/linux-x86_64-deb/System-monitor-v1.26.12.1-x86_64.deb Architecture)" = "amd64"
+          test "$(dpkg-deb -f chromeos/linux-arm64-deb/System-monitor-v1.26.12.1-arm64.deb Architecture)" = "arm64"
+          file chromeos/linux-x86_64-appimage/System-monitor-v1.26.12.1-x86_64.AppImage
+          file chromeos/linux-arm64-appimage/System-monitor-v1.26.12.1-arm64.AppImage
           echo "ChromeOS compatibility package checks passed. Android APK and Crostini-compatible Linux packages are present."
 
 
@@ -593,6 +630,7 @@ jobs:
           import xml.etree.ElementTree as ET
           ET.parse("assets/com.samueldev333.SystemMonitor.metainfo.xml")
           ET.parse("android/app/src/main/AndroidManifest.xml")
+          ET.parse("android/wear/src/main/AndroidManifest.xml")
           print("XML metadata and Android manifest are well-formed.")
           PY
           appstreamcli validate assets/com.samueldev333.SystemMonitor.metainfo.xml
@@ -614,14 +652,14 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: System-monitor-v1.26.11.1-*
+          pattern: System-monitor-v1.26.12.1-*
           path: compatibility-artifacts
           merge-multiple: true
       - name: Install binary inspection tools
         run: |
           sudo apt-get update
           sudo apt-get install -y file binutils dpkg-dev unzip
-      - name: Exclude the source SBOM artifact from the ten-package compatibility set
+      - name: Exclude the source SBOM artifact from the eleven-package compatibility set
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -636,23 +674,27 @@ jobs:
           set -euo pipefail
           A=compatibility-artifacts
           expected=(
-            System-monitor-v1.26.11.1.apk
-            System-monitor-v1.26.11.1-x86_64.exe
-            System-monitor-v1.26.11.1-x86.exe
-            System-monitor-v1.26.11.1-arm64.exe
-            System-monitor-v1.26.11.1-x86_64.deb
-            System-monitor-v1.26.11.1-x86_64.AppImage
-            System-monitor-v1.26.11.1-arm64.deb
-            System-monitor-v1.26.11.1-arm64.AppImage
-            System-monitor-v1.26.11.1-x86.deb
-            System-monitor-v1.26.11.1-x86.AppImage
+            System-monitor-v1.26.12.1.apk
+            System-monitor-v1.26.12.1-wearos.apk
+            System-monitor-v1.26.12.1-x86_64.exe
+            System-monitor-v1.26.12.1-x86.exe
+            System-monitor-v1.26.12.1-arm64.exe
+            System-monitor-v1.26.12.1-x86_64.deb
+            System-monitor-v1.26.12.1-x86_64.AppImage
+            System-monitor-v1.26.12.1-arm64.deb
+            System-monitor-v1.26.12.1-arm64.AppImage
+            System-monitor-v1.26.12.1-x86.deb
+            System-monitor-v1.26.12.1-x86.AppImage
           )
           test "$(find "$A" -maxdepth 1 -type f | wc -l)" -eq "${#expected[@]}"
           for f in "${expected[@]}"; do test -s "$A/$f"; done
 
-          APK="$A/System-monitor-v1.26.11.1.apk"
+          APK="$A/System-monitor-v1.26.12.1.apk"
           unzip -t "$APK" >/dev/null
           python3 scripts/verify_android_apk.py "$APK"
+          python3 scripts/verify_wearos_apk.py "$A/System-monitor-v1.26.12.1-wearos.apk"
+          grep -Fq "android.hardware.type.watch" android/wear/src/main/AndroidManifest.xml
+          grep -Fq "com.google.android.wearable.standalone" android/wear/src/main/AndroidManifest.xml
 
           assert_elf_machine() {
             local binary="$1" expected="$2" machine
@@ -675,23 +717,23 @@ jobs:
             assert_elf_machine "$tmp/root/usr/bin/System-monitor" "$arch"
             rm -rf "$tmp"
           }
-          check_deb "$A/System-monitor-v1.26.11.1-x86_64.deb" amd64
-          check_deb "$A/System-monitor-v1.26.11.1-arm64.deb" arm64
-          check_deb "$A/System-monitor-v1.26.11.1-x86.deb" i386
+          check_deb "$A/System-monitor-v1.26.12.1-x86_64.deb" amd64
+          check_deb "$A/System-monitor-v1.26.12.1-arm64.deb" arm64
+          check_deb "$A/System-monitor-v1.26.12.1-x86.deb" i386
           check_appimage() {
             local f="$1" arch="$2"
             file "$f" | grep -q 'ELF'
             assert_elf_machine "$f" "$arch"
           }
-          check_appimage "$A/System-monitor-v1.26.11.1-x86_64.AppImage" amd64
-          check_appimage "$A/System-monitor-v1.26.11.1-arm64.AppImage" arm64
-          check_appimage "$A/System-monitor-v1.26.11.1-x86.AppImage" i386
+          check_appimage "$A/System-monitor-v1.26.12.1-x86_64.AppImage" amd64
+          check_appimage "$A/System-monitor-v1.26.12.1-arm64.AppImage" arm64
+          check_appimage "$A/System-monitor-v1.26.12.1-x86.AppImage" i386
           check_pe() {
             python3 scripts/verify_pe.py "$1" "$2"
           }
-          check_pe "$A/System-monitor-v1.26.11.1-x86_64.exe" x64
-          check_pe "$A/System-monitor-v1.26.11.1-x86.exe" x86
-          check_pe "$A/System-monitor-v1.26.11.1-arm64.exe" arm64
+          check_pe "$A/System-monitor-v1.26.12.1-x86_64.exe" x64
+          check_pe "$A/System-monitor-v1.26.12.1-x86.exe" x86
+          check_pe "$A/System-monitor-v1.26.12.1-arm64.exe" arm64
           echo "Compatibility validation passed for APK, exact Windows PE architectures and exact Linux ELF architectures."
 
 
@@ -733,7 +775,7 @@ jobs:
           path: .
           format: cyclonedx-json
           output-file: anchore-sbom.cdx.json
-          artifact-name: System-monitor-v1.26.11.1-source-sbom
+          artifact-name: System-monitor-v1.26.12.1-source-sbom
           upload-artifact: true
           upload-release-assets: false
       - name: Scan CycloneDX SBOM with Anchore Grype
@@ -861,13 +903,15 @@ jobs:
             case "$density" in
               mdpi) size=48 ;; hdpi) size=72 ;; xhdpi) size=96 ;; xxhdpi) size=144 ;; xxxhdpi) size=192 ;;
             esac
-            mkdir -p "android/app/src/main/res/mipmap-$density"
-            rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
-            rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+            for module in app wear; do
+              mkdir -p "android/$module/src/main/res/mipmap-$density"
+              rsvg-convert -w "$size" -h "$size" assets/icon-square.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher.png"
+              rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher_round.png"
+            done
           done
       - name: Build Android Kotlin for CodeQL
         if: matrix.language == 'java-kotlin'
-        run: gradle --no-daemon --no-build-cache --rerun-tasks -Pkotlin.incremental=false -p android assembleDebug
+        run: gradle --no-daemon --no-build-cache --rerun-tasks -Pkotlin.incremental=false -p android :app:assembleDebug :wear:assembleDebug
       - name: Analyze with CodeQL
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
@@ -941,11 +985,11 @@ jobs:
       - name: Download platform build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: System-monitor-v1.26.11.1-*
+          pattern: System-monitor-v1.26.12.1-*
           path: package-inputs
           merge-multiple: false
       - name: Create and validate platform ZIPs
-        run: python scripts/create_platform_packages.py --input-dir package-inputs --output-dir platform-zips --version 1.26.11.1
+        run: python scripts/create_platform_packages.py --input-dir package-inputs --output-dir platform-zips --version 1.26.12.1
       - name: Install ORAS CLI
         uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2
         with:
@@ -956,20 +1000,24 @@ jobs:
         run: printf '%s' "$GITHUB_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       - name: Publish Linux ZIP package
         run: |
-          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-linux:v1.26.11.1 platform-zips/System-monitor-Linux-v1.26.11.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.11.1"
+          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-linux:v1.26.12.1 platform-zips/System-monitor-Linux-v1.26.12.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.12.1"
       - name: Publish Android ZIP package
         run: |
-          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-android:v1.26.11.1 platform-zips/System-monitor-Android-v1.26.11.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.11.1"
+          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-android:v1.26.12.1 platform-zips/System-monitor-Android-v1.26.12.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.12.1"
+      - name: Publish Wear OS ZIP package
+        run: |
+          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-wearos:v1.26.12.1 platform-zips/System-monitor-WearOS-v1.26.12.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.12.1"
       - name: Publish Windows ZIP package
         run: |
-          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-windows:v1.26.11.1 platform-zips/System-monitor-Windows-v1.26.11.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.11.1"
+          oras push --artifact-type application/vnd.samuel.system-monitor.package.v1 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-windows:v1.26.12.1 platform-zips/System-monitor-Windows-v1.26.12.1.zip:application/zip --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --annotation "org.opencontainers.image.version=1.26.12.1"
       - name: Summarize published OCI packages
         run: |
           {
-            echo "## GitHub Packages — 1.26.11.1"
-            echo "- Linux: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-linux:v1.26.11.1`"
-            echo "- Android: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-android:v1.26.11.1`"
-            echo "- Windows: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-windows:v1.26.11.1`"
+            echo "## GitHub Packages — 1.26.12.1"
+            echo "- Linux: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-linux:v1.26.12.1`"
+            echo "- Android: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-android:v1.26.12.1`"
+            echo "- Wear OS: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-wearos:v1.26.12.1`"
+            echo "- Windows: `ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/system-monitor-windows:v1.26.12.1`"
             echo ""
             echo "No ZIP files were added to the GitHub Release."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -990,7 +1038,7 @@ jobs:
       - name: Download all platform build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: System-monitor-v1.26.11.1-*
+          pattern: System-monitor-v1.26.12.1-*
           path: release-assets
           merge-multiple: true
       - name: Remove the separate source SBOM from the installer asset directory
@@ -1009,7 +1057,7 @@ jobs:
           test -s "$RUNNER_TEMP/SBOM-python.cdx.json"
       - name: Prepare release metadata
         run: |
-          python scripts/prepare_release.py --version 1.26.11.1 --commit "$GITHUB_SHA" --artifacts-dir release-assets --sbom "$RUNNER_TEMP/SBOM-python.cdx.json" --changelog CHANGELOG.md --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
+          python scripts/prepare_release.py --version 1.26.12.1 --commit "$GITHUB_SHA" --artifacts-dir release-assets --sbom "$RUNNER_TEMP/SBOM-python.cdx.json" --changelog CHANGELOG.md --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
           (cd release-assets && sha256sum -c SHA256SUMS)
       - name: Attest release build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -1020,16 +1068,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v1.26.11.1"
+          TAG="v1.26.12.1"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             IS_DRAFT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
             if [ "$IS_DRAFT" != "true" ]; then
               echo "Refusing to overwrite an already-published release: $TAG" >&2
               exit 1
             fi
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "System Monitor v1.26.11.1" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "System Monitor v1.26.12.1" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "System Monitor v1.26.11.1" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "System Monitor v1.26.12.1" --notes-file "$RUNNER_TEMP/RELEASE-NOTES.md"
           fi
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" release-assets/* --clobber
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/remote-release.json"

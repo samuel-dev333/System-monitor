@@ -24,7 +24,7 @@ class PrepareReleaseTests(unittest.TestCase):
 
     def test_generates_manifest_checksums_and_notes(self):
         manifest = prepare_release("1.26.10.1", "a" * 40, self.artifacts, self.sbom, self.changelog, self.notes)
-        self.assertEqual(len(manifest["assets"]), 11)
+        self.assertEqual(len(manifest["assets"]), 12)
         self.assertTrue((self.artifacts / "SHA256SUMS").is_file())
         self.assertTrue((self.artifacts / "release-manifest.json").is_file())
         self.assertTrue((self.artifacts / "RELEASE-VALIDATION.md").is_file())
@@ -37,7 +37,7 @@ class PrepareReleaseTests(unittest.TestCase):
     def test_requires_four_part_version(self):
         with self.assertRaisesRegex(ValueError, "Invalid semantic version"):
             expected_assets("1.26.7")
-        self.assertEqual(len(expected_assets("1.26.10.1")), 10)
+        self.assertEqual(len(expected_assets("1.26.10.1")), 11)
 
     def test_rejects_missing_platform_artifact(self):
         (self.artifacts / expected_assets("1.26.10.1")[-1]).unlink()

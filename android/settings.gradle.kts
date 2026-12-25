@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "SystemMonitor"
-include(":app")
+include(":app", ":wear")
