@@ -141,7 +141,7 @@ jobs:
         run: ctest --test-dir build/native --output-on-failure
 
   android:
-    name: Android universal APK
+    name: Android and Wear OS APKs
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -180,7 +180,7 @@ jobs:
               rsvg-convert -w "$size" -h "$size" assets/icon-round.svg -o "android/$module/src/main/res/mipmap-$density/ic_launcher_round.png"
             done
           done
-      - name: Build one universal APK
+      - name: Build Android and Wear OS APKs
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug :wear:assembleDebug
       - name: Verify universal APK and all four native ABIs
