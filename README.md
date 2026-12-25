@@ -5,11 +5,11 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
 
-🟡 **Latest build:** [Pending — run #245](https://github.com/samuel-dev333/System-monitor/actions/runs/51793507150)
+🟡 **Latest build:** [Pending — run #249](https://github.com/samuel-dev333/System-monitor/actions/runs/51793620898)
 
 - **Branch:** main
-- **Commit:** 2f9a6f1
-- **Last update:** 2026-12-25T13:37:24Z
+- **Commit:** 13b00fd
+- **Last update:** 2026-12-25T13:38:22Z
 
 | Job | Status | Details |
 |---|---|---|
