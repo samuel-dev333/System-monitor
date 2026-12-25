@@ -1,10 +1,18 @@
-## 1.26.11.1
+## 1.26.12.1
+
+- Add a separate standalone Wear OS application with a round-screen-friendly Kotlin interface and shared C/C++ JNI metrics.
+- Build and verify a dedicated Wear OS APK alongside the universal Android APK; validate watch manifest declarations, APK integrity and all four native ABIs.
+- Publish the Wear OS APK as an independent release asset and a separate GitHub Packages OCI artifact.
+- Update Android versionCode from 44 to 45 and synchronize active platform identifiers to 1.26.12.1.
+- Keep Wear OS monitoring local and read-only, without location access, privileged commands, or a required phone companion.
+
+## 1.26.12.1
 
 - Redesign the Android dashboard with grouped device metrics, permissions and integration status.
 - Add the official Shizuku/Sui API and explicit authorization status; detect KernelSU, APatch and SU manager packages without executing privileged commands.
 - Remove Termux integration and its manifest declarations and components.
 - Add Android network state, Wi-Fi settings entry point, activity-recognition permission flow and clearer battery/usage access controls.
-- Advance Android versionCode from 43 to 44 and synchronize active platform release identifiers to 1.26.11.1.
+- Advance Android versionCode from 43 to 44 and synchronize active platform release identifiers to 1.26.12.1.
 - Add the README build dashboard updater with event-driven refreshes and a five-minute scheduled refresh.
 
 ## 1.26.10.1
