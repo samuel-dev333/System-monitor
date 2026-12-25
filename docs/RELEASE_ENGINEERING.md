@@ -18,12 +18,12 @@
 Any required job that fails, is skipped, is cancelled or is inconclusive blocks publication. No mandatory check may be bypassed with continue-on-error.
 
 ## Release assets
-- Universal Android APK.
+- Universal Android APK and standalone Wear OS APK.
 - Windows x64, x86 and ARM64 EXE files.
 - Linux amd64, ARM64 and i386 DEB files.
 - Linux x86_64, ARM64 and i686 AppImages.
 - SBOM-python.cdx.json: CycloneDX inventory of Python requirements.
-- SHA256SUMS: hashes for the ten platform packages and Python SBOM.
+- SHA256SUMS: hashes for the eleven platform packages and Python SBOM.
 - release-manifest.json: version, source commit, sizes and SHA-256 values.
 - RELEASE-VALIDATION.md: automated gate summary and limitations.
 
