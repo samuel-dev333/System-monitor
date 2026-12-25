@@ -158,8 +158,8 @@ class MainActivity : Activity() {
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
         val batteryPercent = if (level >= 0 && scale > 0) level * 100 / scale else -1
-        val charging = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) in
-            listOf(BatteryManager.BATTERY_STATUS_CHARGING, BatteryManager.BATTERY_STATUS_FULL)
+        val batteryStatus = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING || batteryStatus == BatteryManager.BATTERY_STATUS_FULL
         val storage = try {
             val fs = StatFs(filesDir.absolutePath)
             val total = fs.totalBytes
@@ -227,9 +227,10 @@ class MainActivity : Activity() {
         """.trimIndent()
     }
 
+    @Suppress("DEPRECATION")
     private fun packageInstalled(name: String): Boolean = try {
         if (Build.VERSION.SDK_INT >= 33) packageManager.getPackageInfo(name, PackageManager.PackageInfoFlags.of(0))
-        else @Suppress("DEPRECATION") packageManager.getPackageInfo(name, 0)
+        else packageManager.getPackageInfo(name, 0)
         true
     } catch (_: Exception) { false }
 
