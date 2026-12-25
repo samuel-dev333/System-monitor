@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             setPadding(0, 4, 0, 2)
         })
         root.addView(TextView(this).apply {
-            text = "v1.26.11.1  •  Android dashboard"
+            text = "v1.26.12.1  •  Android dashboard"
             textSize = 13f
             setTextColor(Color.rgb(150, 165, 190))
             setPadding(0, 0, 0, 20)
