@@ -28,3 +28,8 @@ Android controls background service launches, notification visibility, Wi-Fi con
 
 ## Validation
 Compilation, unit tests and physical-device checks must be confirmed independently. CI success alone does not prove runtime compatibility on every Android device.
+
+
+## Minimum Android version
+
+The phone/tablet application requires Android 7.0 (API 24) or newer because the selected stable Shizuku API declares minSdk 24. The standalone Wear OS application has its own minimum API 30. The project does not use manifest overrideLibrary to bypass a dependency's minimum SDK requirement.
