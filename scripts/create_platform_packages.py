@@ -21,6 +21,7 @@ def expected_files(version: str) -> dict[str, tuple[str, ...]]:
             for suffix in (".deb", ".AppImage")
         ),
         "Android": (f"{prefix}.apk",),
+        "WearOS": (f"{prefix}-wearos.apk",),
         "Windows": tuple(f"{prefix}-{arch}.exe" for arch in ("x86", "x86_64", "arm64")),
     }
 
