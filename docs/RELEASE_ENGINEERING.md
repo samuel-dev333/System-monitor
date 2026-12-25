@@ -2,7 +2,7 @@
 
 ## Pipeline
 1. Build every advertised platform and architecture.
-2. Run Python, JavaScript, Shell, XML, CMake and Android checks.
+2. Run Python, Rust, Java, Lua, Shell, XML, CMake, Android and Wear OS checks.
 3. Run unit and regression tests.
 4. Audit dependency consistency and known vulnerabilities.
 5. Validate AppStream metadata.
@@ -38,7 +38,7 @@ The Android workflow currently produces a debug APK. Production APK signing requ
 SHA-256 detects file changes only when the checksum source is trusted. The SBOM covers Python requirements, not every OS library, Android SDK, .NET runtime or build tool.
 
 ## Compatibility limits
-ELF/PE headers, DEB metadata and APK structure prove package properties, not full runtime compatibility. Physical Android and Chromebook testing remains necessary. Unsupported counters must be reported as unavailable rather than fabricated.
+ELF/PE headers, DEB metadata and APK structure prove package properties, not full runtime compatibility. Physical Android, Wear OS and Chromebook testing remains necessary. Unsupported counters must be reported as unavailable rather than fabricated.
 
 ## Recovery
 If a published release is defective, stop promoting the download, withdraw or mark the release as draft, record the defect and source commit, prepare a new patch version, and repeat every mandatory gate. Do not silently replace the source of a distributed binary.
