@@ -84,6 +84,24 @@ pub mod ffi {
     }
 }
 
+#[cfg(all(test, feature = "native-ffi"))]
+#[no_mangle]
+pub extern "C" fn sm_get_snapshot(output: *mut NativeSnapshot, output_size: u32) -> i32 {
+    if output.is_null() || output_size < std::mem::size_of::<NativeSnapshot>() as u32 {
+        return -1;
+    }
+    let mut snapshot = NativeSnapshot::empty();
+    snapshot.struct_size = std::mem::size_of::<NativeSnapshot>() as u32;
+    snapshot.abi_version = ABI_VERSION;
+    snapshot.total_memory_bytes = 2_000;
+    snapshot.available_memory_bytes = 750;
+    snapshot.logical_cpu_count = 4;
+    snapshot.cpu_usage_basis_points = 2_550;
+    snapshot.flags = CPU_VALID;
+    unsafe { *output = snapshot; }
+    0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -108,6 +126,15 @@ mod tests {
     fn validates_native_snapshot_and_formats_metrics() {
         let snapshot = sample();
         assert!(snapshot.validate().is_ok());
+        assert_eq!(snapshot.memory_used_bytes(), 1_250);
+        assert_eq!(snapshot.cpu_percent(), Some(25.5));
+    }
+
+    #[cfg(feature = "native-ffi")]
+    #[test]
+    fn ffi_reads_a_validated_c_abi_snapshot() {
+        let snapshot = ffi::read_snapshot().expect("mock C ABI should return a valid snapshot");
+        assert_eq!(snapshot.logical_cpu_count, 4);
         assert_eq!(snapshot.memory_used_bytes(), 1_250);
         assert_eq!(snapshot.cpu_percent(), Some(25.5));
     }
