@@ -88,22 +88,9 @@ The Windows Forms app targets .NET 10 LTS. The Build workflow installs the lates
 
 The `native/` module exports a versioned C-compatible ABI (`sm_get_snapshot`) implemented in C and wrapped by the C++17 facade. It reads CPU utilization, logical processor count, RAM, uptime and platform identity through read-only OS/kernel interfaces (`/proc` and `sysinfo` on Linux and Android; Windows system APIs on Windows). Android calls the same implementation through JNI. Windows C# calls the exported ABI through `DllImport`/`P/Invoke`; the architecture-matched native DLL is embedded in each single-file EXE. There is no project-specific data translator between C, C++ and C#. Kernel drivers and OS permissions remain the hardware access boundary. GPU telemetry is not claimed by this ABI yet.
 
-## Optional Termux integration
+## Android integrations
 
-The Android app uses native Android APIs and optional Shizuku/Sui integration. Termux compatibility has been removed.
-
-### Allowlisted tasks
-
-- Environment and kernel: `uname -a`.
-- Accessible Termux home storage: `df -h` for the Termux home directory.
-- Battery: `termux-battery-status`.
-- Wi-Fi: `termux-wifi-connectioninfo`.
-
-Battery and Wi-Fi tasks require both the separate Termux:API companion app and the `termux-api` package installed inside Termux. The app checks the companion package separately.
-
-Each task runs only after the user presses its visible button. Executable paths and arguments are passed separately; arbitrary shell input is not accepted. Callback output is limited to 1,200 characters and the latest result is stored locally.
-
-Install Termux, enable `allow-external-apps=true`, and grant `com.termux.permission.RUN_COMMAND` to System Monitor where requested. This is request/response execution, not a permanent session, live stream, cancellation system or full command history. No Root, Shizuku, network listener or remote shell is required. Returned output is treated as text and never executed.
+The Android application uses native Android APIs. Optional Shizuku/Sui support requires the user to install and start the companion service and explicitly authorize this app. KernelSU and APatch status are detected by package presence only; the app does not execute privileged commands. Termux compatibility has been removed.
 
 ## Release Engineering and publication gates (v1.26.11.1)
 
