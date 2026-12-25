@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.samuel.systemmonitor"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 45
         versionName = "1.26.12.1"
