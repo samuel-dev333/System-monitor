@@ -1,6 +1,6 @@
 # System Monitor — v1.26.12.1
 
-System-monitoring project for Android, Wear OS, Linux, Windows and ChromeOS, using native Kotlin, C#/.NET, C/C++, Python, Shell and a PySide6 desktop interface.
+System-monitoring project for Android, Wear OS, Linux, Windows and ChromeOS, using Kotlin, Java, C#/.NET, C, C++, Rust, Lua, Shell, Python and a PySide6 desktop interface.
 
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
@@ -57,6 +57,9 @@ For `1.26.12.1`, `1` is the major version, `26` is the minor line, `10` is the u
 | JDK | 17 (AGP 9.5 documented baseline) |
 | Android SDK | compile/target 36 (stable and available in SDK Manager), min 23 |
 | .NET SDK | latest stable .NET 10 LTS servicing release |
+| Rust | stable toolchain from Ubuntu runner packages | 
+| Java | JDK 17 for Wear OS formatter and Android builds |
+| Lua | Lua 5.4 for the optional extension host |
 | GitHub Actions runtime | Node.js 24 (action-managed; no standalone Node app runtime) |
 | Python | 3.15.3 stable |
 | CMake | 4.5.1 stable (desktop); 3.31.6 Android SDK CMake |
@@ -77,12 +80,19 @@ The Android Gradle Plugin 9.5 line requires Gradle 9.6 or newer and uses JDK 17 
 
 Each Windows executable, Linux DEB and Linux AppImage is uploaded as its own GitHub Actions artifact and release asset. Linux x86_64 and ARM64 packages launch the native PySide6 desktop UI; 32-bit x86 packages provide the terminal monitor. The Android phone/tablet APK is the universal multi-ABI package; Wear OS has its own standalone APK. ChromeOS Android support reuses that same APK; Crostini packages remain separate Linux deliverables.
 
+## Language architecture
+
+The project uses Shell, C, C++, C#, Kotlin, Rust, Java and Lua in distinct roles. C/C++/Rust use native compilation; Java/Kotlin use the Android toolchain; C# uses .NET; Lua runs through its optional bounded extension host. See [docs/LANGUAGES.md](docs/LANGUAGES.md) for compiler, runtime, ABI and validation details.
+
 ## Platform projects
 
 | Path | Purpose |
 |---|---|
 | `android/app/` | Native Kotlin Android application; universal debug APK built by the Build workflow; also the Android app route for supported ChromeOS devices |
-| `android/wear/` | Standalone Wear OS Kotlin application with watch-shaped UI and shared C/C++ JNI metrics ABI |
+| `android/wear/` | Standalone Wear OS Kotlin/Java application with watch-shaped UI and shared C/C++ JNI metrics ABI |
+| `rust/system-monitor-core/` | Rust ABI facade and native snapshot validation |
+| `extensions/lua/` | Lua 5.4 metrics presentation extension |
+| `core/lua_extension_host.py` | Bounded Python-to-Lua extension adapter |
 | `dotnet/SystemMonitor.Windows/` | Windows Forms desktop monitor, built on Windows Server 2025 with the current stable Visual Studio image (Visual Studio 2027 as of December 2026) |
 | ChromeOS | Android APK on ChromeOS devices with Android app support; x86_64/ARM64 Linux packages through the ChromeOS Linux development environment (Crostini) |
 | `native/` | Shared C++17 system metadata library and smoke test |
