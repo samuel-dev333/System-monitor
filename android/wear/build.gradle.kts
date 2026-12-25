@@ -6,6 +6,8 @@ android {
     namespace = "dev.samuel.systemmonitor.wear"
     compileSdk = 36
 
+    buildFeatures { buildConfig = true }
+
     defaultConfig {
         applicationId = "dev.samuel.systemmonitor.wear"
         minSdk = 30
