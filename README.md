@@ -5,17 +5,30 @@ System-monitoring project for Android, Linux, Windows and ChromeOS, using native
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
 
-⚪ **Latest build:** [pending — run #251](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107)
+🟡 **Latest build:** [queued — run #251](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107)
 
 - **Branch:** main
 - **Commit:** \`a294aa2\`
-- **Last update:** 2026-12-25T13:39:15Z
+- **Last update:** 2026-12-25T13:40:45Z
 
 | Job | Status | Details |
 |---|---|---|
-| Jobs not returned by GitHub API | unknown | — |
+| Linux x86 32-bit AppImage | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253178) |
+| Athena breaking-change audit | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253464) |
+| PySide6 native desktop UI | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253510) |
+| Build and test native C++17 library | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253560) |
+| Windows x86_64 EXE | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253601) |
+| Validate Python and native desktop sources | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253603) |
+| Windows x86 EXE | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253609) |
+| Linux arm64 DEB and AppImage | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253625) |
+| Detect infrastructure-as-code files for Prowler | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253634) |
+| Android universal APK | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253646) |
+| Windows arm64 EXE | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253660) |
+| Linux x86_64 DEB and AppImage | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253725) |
+| Linux x86 32-bit DEB | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121253744) |
+| Prowler IaC security scan | queued | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51793725107/job/160121386709) |
 
-_Dashboard refreshed: 2026-12-25T13:39:29+00:00_
+_Dashboard refreshed: 2026-12-25T13:40:50+00:00_
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
 ## Versioning
