@@ -6,7 +6,18 @@ local used_mb = assert(tonumber(arg[3]), "used memory must be numeric")
 local total_mb = assert(tonumber(arg[4]), "total memory must be numeric")
 local cpu = cpu_arg == "na" and nil or tonumber(cpu_arg)
 
-local extension = dofile(extension_path)
+local safe_environment = {
+    assert = assert,
+    error = error,
+    math = math,
+    string = string,
+    tonumber = tonumber,
+    tostring = tostring,
+    type = type,
+}
+local chunk, load_error = loadfile(extension_path, "t", safe_environment)
+assert(chunk, load_error)
+local extension = chunk()
 assert(type(extension) == "table" and type(extension.render) == "function",
     "extension must return a table with render(snapshot)")
 
