@@ -5,30 +5,40 @@ System-monitoring project for Android, Wear OS, Linux, Windows and ChromeOS, usi
 <!-- SYSTEM-MONITOR-DASHBOARD:START -->
 ## GitHub Actions dashboard
 
-🟡 **Latest build:** [queued — run #313](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413)
+🟢 **Latest build:** [success — run #313](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413)
 
 - **Branch:** main
 - **Commit:** \`cfbe3b4\`
-- **Last update:** 2026-12-25T14:30:55Z
+- **Last update:** 2026-12-25T14:36:30Z
 
 | Job | Status | Details |
 |---|---|---|
-| Android and Wear OS APKs | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898183) |
-| Linux arm64 DEB and AppImage | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898397) |
+| Android and Wear OS APKs | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898183) |
+| Linux arm64 DEB and AppImage | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898397) |
 | Detect infrastructure-as-code files for Prowler | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898488) |
-| Windows arm64 EXE | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898599) |
-| Windows x86 EXE | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898601) |
-| Linux x86 32-bit DEB | queued | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898607) |
-| Linux x86 32-bit AppImage | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898618) |
-| Build and test native C++17 library | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898623) |
-| Windows x86_64 EXE | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898651) |
-| Validate Python and native desktop sources | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898670) |
-| Linux x86_64 DEB and AppImage | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898681) |
-| PySide6 native desktop UI | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898688) |
-| Athena breaking-change audit | in_progress | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898713) |
-| Prowler IaC security scan | queued | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140963439) |
+| Windows arm64 EXE | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898599) |
+| Windows x86 EXE | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898601) |
+| Linux x86 32-bit DEB | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898607) |
+| Linux x86 32-bit AppImage | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898618) |
+| Build and test native C++17 library | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898623) |
+| Windows x86_64 EXE | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898651) |
+| Validate Python and native desktop sources | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898670) |
+| Linux x86_64 DEB and AppImage | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898681) |
+| PySide6 native desktop UI | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898688) |
+| Athena breaking-change audit | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140898713) |
+| Prowler IaC security scan | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160140963439) |
+| CodeQL java-kotlin analysis | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141281726) |
+| Marketplace quality and security checks | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141281741) |
+| Independent quality and security audit | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141281759) |
+| CodeQL python analysis | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141281777) |
+| CodeQL cpp analysis | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141281784) |
+| CodeQL csharp analysis | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141281817) |
+| ChromeOS compatibility checks (Android and Linux) | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160141806854) |
+| Independent compatibility validation | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160142207908) |
+| Publish platform ZIPs to GitHub Packages (OCI) | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160142620259) |
+| Prepare, verify and publish GitHub Release | success | [Logs](https://github.com/samuel-dev333/System-monitor/actions/runs/51800041413/job/160142620344) |
 
-_Dashboard refreshed: 2026-12-25T14:31:06+00:00_
+_Dashboard refreshed: 2026-12-25T15:10:13+00:00_
 <!-- SYSTEM-MONITOR-DASHBOARD:END -->
 
 ## Versioning
