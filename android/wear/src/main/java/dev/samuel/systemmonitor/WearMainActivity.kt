@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import dev.samuel.systemmonitor.wear.BuildConfig
 
 class WearMainActivity : Activity() {
     private lateinit var metrics: TextView
