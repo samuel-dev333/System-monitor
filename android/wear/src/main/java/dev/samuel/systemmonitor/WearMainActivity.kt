@@ -16,7 +16,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import java.util.Locale
 
 class WearMainActivity : Activity() {
     private lateinit var metrics: TextView
@@ -112,7 +111,7 @@ class WearMainActivity : Activity() {
             appendLine(batteryText)
             appendLine()
             appendLine("MEMORY")
-            appendLine(String.format(Locale.ROOT, "%d / %d MB", usedMb, totalMb))
+            appendLine(MetricFormatter.formatMemory(usedMb, totalMb))
             appendLine()
             appendLine("UPTIME")
             appendLine(uptimeMinutes.toString() + " min")
