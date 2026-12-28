@@ -31,7 +31,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.core:core:1.17.0")
+    implementation("androidx.core:core:1.20.0")
     implementation("com.android.installreferrer:installreferrer:2.2")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
