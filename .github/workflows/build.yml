@@ -30,7 +30,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Audit breaking changes with Athena
-        uses: aaryanrwt/athena@f6dbdd737821c1662b9738e8932f6a3c8d9efe69 # v1.4.3
+        uses: aaryanrwt/athena@2561beec05853753fcda4d4de09622d60b586751 # v1.4.4
         with:
           python-version: "3.13"
           base: "${{ github.event.pull_request.base.sha || github.event.before || 'AUTO' }}"
@@ -130,7 +130,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.5.1
+      - uses: lukka/get-cmake@bfa51c43844b33e09e8759b33b95d6b66f879944 # v4.5.2
         with:
           cmakeVersion: 4.5.1
       - name: Configure native project
@@ -780,7 +780,7 @@ jobs:
           upload-release-assets: false
       - name: Scan CycloneDX SBOM with Anchore Grype
         id: grype
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: anchore-sbom.cdx.json
           fail-build: true

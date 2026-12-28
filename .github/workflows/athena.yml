@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       - name: Athena Breaking-Change Audit
-        uses: aaryanrwt/athena@f6dbdd737821c1662b9738e8932f6a3c8d9efe69 # v1.4.3
+        uses: aaryanrwt/athena@2561beec05853753fcda4d4de09622d60b586751 # v1.4.4
         with:
           python-version: "3.13"
           base: "${{ github.event.pull_request.base.sha || github.event.before || 'AUTO' }}"
